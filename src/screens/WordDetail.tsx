@@ -67,7 +67,7 @@ function WordView({ item, cat }: { item: VocabItem; cat: Category }) {
         <div className="flex-1" />
         <motion.button type="button" whileTap={{ scale: 0.8 }} onClick={() => { sfx.pop(); toggleFavorite(item.id) }}
           aria-pressed={fav} aria-label={fav ? 'Remove from favorites' : 'Add to favorites'}
-          className="grid h-14 w-14 place-items-center rounded-full bg-white text-3xl shadow-md focus-visible:outline-4 focus-visible:outline-sky-400">
+          className="grid h-14 w-14 place-items-center rounded-full bg-white text-3xl ring-1 ring-[#ECE6F5] shadow-[0_4px_0_#E3DCF0,0_10px_18px_-8px_rgba(80,60,140,0.35)] focus-visible:outline-4 focus-visible:outline-sky-400">
           <motion.span key={String(fav)} initial={{ scale: 0.4 }} animate={{ scale: 1 }}>{fav ? '💖' : '🤍'}</motion.span>
         </motion.button>
       </div>
@@ -75,13 +75,17 @@ function WordView({ item, cat }: { item: VocabItem; cat: Category }) {
       <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
         {/* Stage */}
         <div className="relative flex min-h-[380px] flex-col items-center justify-center overflow-hidden rounded-[36px] p-6 sm:min-h-[460px] lg:sticky lg:top-6 lg:self-start"
-          style={{ background: `radial-gradient(circle at 50% 40%, #ffffff 0%, ${cat.bg} 65%)` }}>
+          style={{ background: `radial-gradient(circle at 50% 40%, #ffffff 0%, ${cat.bg} 65%)`, boxShadow: `inset 0 2px 0 rgba(255,255,255,0.9), 0 10px 0 ${cat.color}1f, 0 24px 40px -20px ${cat.color}66` }}>
+          <span className="pointer-events-none absolute -left-12 -top-12 h-44 w-44 rounded-full opacity-[0.10]" style={{ background: cat.color }} aria-hidden />
+          <span className="pointer-events-none absolute right-8 top-8 h-6 w-6 rounded-full bg-white/80" aria-hidden />
+          <span className="pointer-events-none absolute right-16 top-16 h-3 w-3 rounded-full bg-white/70" aria-hidden />
           <div className="absolute inset-x-0 bottom-0 h-24 rounded-t-[50%] opacity-60" style={{ background: cat.bg }} aria-hidden />
+          <div className="absolute inset-x-[-10%] bottom-[-3rem] h-28 rounded-t-[50%] opacity-[0.14]" style={{ background: cat.color }} aria-hidden />
           <AnimatedObject item={item} size={230} playKey={playKey} onTap={onTapObject} label={`Tap the ${revealed ? item.word : 'object'}`} />
           <AnimatePresence>
             {!revealed && (
               <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: [0, -6, 0] }} exit={{ opacity: 0 }} transition={{ y: { repeat: Infinity, duration: 1.6 } }}
-                className="relative mt-2 rounded-full bg-white px-5 py-2 font-display text-xl font-semibold text-[#5B3CC4] shadow">
+                className="relative mt-2 rounded-full bg-white px-5 py-2 font-display text-xl font-semibold text-[#5B3CC4] ring-1 ring-[#ECE6F5] shadow-[0_4px_0_#E3DCF0,0_10px_18px_-8px_rgba(80,60,140,0.35)]">
                 👆 Tap me!
               </motion.p>
             )}
@@ -109,8 +113,8 @@ function WordView({ item, cat }: { item: VocabItem; cat: Category }) {
                   <WordLetters word={item.word} color={cat.color} active={speakingWord} />
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <motion.button type="button" onClick={() => { void sayWord() }} whileTap={{ scale: 0.9 }}
-                      className="grid h-20 w-20 place-items-center rounded-full text-4xl text-white shadow-[0_6px_0_rgba(0,0,0,0.15)] focus-visible:outline-4 focus-visible:outline-sky-400"
-                      style={{ background: cat.color }} aria-label={`Hear ${item.word}`}>
+                      className="gloss grid h-20 w-20 place-items-center rounded-full text-4xl text-white focus-visible:outline-4 focus-visible:outline-sky-400"
+                      style={{ background: cat.color, boxShadow: `0 6px 0 rgba(0,0,0,0.15), 0 14px 24px -10px ${cat.color}` }} aria-label={`Hear ${item.word}`}>
                       🔊
                     </motion.button>
                     <div className="flex flex-col gap-1">
@@ -328,8 +332,9 @@ function QuickCheck({ item, cat }: { item: VocabItem; cat: Category }) {
           return (
             <motion.button key={w.id} type="button" onClick={() => choose(w)}
               animate={state === 'wrong' ? { x: [0, -10, 10, -6, 6, 0] } : state === 'right' ? { scale: [1, 1.1, 1] } : {}}
-              className={`grid h-32 place-items-center rounded-[24px] border-4 text-7xl transition-colors focus-visible:outline-4 focus-visible:outline-sky-400 ${state === 'right' ? 'border-[#4CC26B] bg-[#E6F8EA]' : state === 'wrong' ? 'border-[#FFC83D] bg-[#FFF8E1]' : 'border-transparent'}`}
-              style={state === 'none' ? { background: cat.bg } : undefined}
+              whileTap={{ scale: 0.94 }}
+              className={`grid h-32 place-items-center rounded-[24px] border-4 text-7xl transition-colors focus-visible:outline-4 focus-visible:outline-sky-400 ${state === 'right' ? 'border-[#4CC26B] bg-[#E6F8EA]' : state === 'wrong' ? 'border-[#FFC83D] bg-[#FFF8E1]' : 'border-white'}`}
+              style={state === 'none' ? { background: `radial-gradient(circle at 50% 45%, #ffffff 0%, ${cat.bg} 75%)`, boxShadow: `0 6px 0 ${cat.color}26` } : { boxShadow: state === 'right' ? '0 6px 0 #A7E3B4' : '0 6px 0 #F8DE8A' }}
               aria-label={w.glyph ?? 'picture option'}>
               <span className="emoji-3d" aria-hidden>{w.glyph ? <span className="font-display font-bold" style={{ color: cat.color }}>{w.glyph}</span> : w.emoji}</span>
             </motion.button>

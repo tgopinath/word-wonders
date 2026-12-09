@@ -9,13 +9,38 @@
   color-scheme: light;
   font-family: var(--font-sans);
   color: #2B1F4A;
-  background: #FFFFFF;
+  background: #FBF9FF;
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   margin: 0;
-  background: #FFFFFF;
+  /* Soft pastel sky: lavender at the top fading to white, with warm corner glows. */
+  background:
+    radial-gradient(120% 60% at 0% 0%, #F1EAFF 0%, rgba(241, 234, 255, 0) 60%),
+    radial-gradient(90% 50% at 100% 0%, #FFEFE3 0%, rgba(255, 239, 227, 0) 55%),
+    radial-gradient(80% 50% at 100% 100%, #E5F6FF 0%, rgba(229, 246, 255, 0) 60%),
+    #FBF9FF;
+  background-attachment: fixed;
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+/* Illustrated, static decoration layer (clouds, sparkles, dots). One fixed SVG, no animation: cheap on low-end phones. */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='%238C5CE6' fill-opacity='.07'%3E%3Ccircle cx='20' cy='30' r='3'/%3E%3Ccircle cx='150' cy='80' r='2.5'/%3E%3Ccircle cx='230' cy='190' r='3'/%3E%3Ccircle cx='70' cy='210' r='2'/%3E%3C/g%3E%3Cg fill='%23FFC83D' fill-opacity='.28'%3E%3Cpath d='M200 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3z'/%3E%3Cpath d='M40 130l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3C/g%3E%3Cg fill='%233BA7F5' fill-opacity='.14'%3E%3Cpath d='M120 170l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='240' viewBox='0 0 1200 240'%3E%3Cg fill='%23fff' fill-opacity='.9'%3E%3Cellipse cx='130' cy='120' rx='90' ry='34'/%3E%3Cellipse cx='90' cy='100' rx='46' ry='36'/%3E%3Cellipse cx='160' cy='92' rx='54' ry='44'/%3E%3Cellipse cx='1010' cy='70' rx='80' ry='28'/%3E%3Cellipse cx='980' cy='54' rx='40' ry='30'/%3E%3Cellipse cx='1040' cy='48' rx='46' ry='36'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat, no-repeat;
+  background-size: 260px 260px, min(1200px, 160vw) auto;
+  background-position: 0 0, center top;
 }
 
 /* Emoji fallback art gets a soft 3D drop shadow */
@@ -27,6 +52,41 @@ body {
 
 button { cursor: pointer; }
 
+/* Glossy top highlight for chunky buttons and tiles. */
+.gloss { position: relative; isolation: isolate; }
+.gloss::before {
+  content: "";
+  position: absolute;
+  inset: 2px 6px auto 6px;
+  height: 46%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Springy press for links/tiles that are not framer-motion elements. */
+.press { transition: transform 160ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 160ms ease; }
+.press:active { transform: translateY(3px) scale(0.97); }
+
+/* Progress bar shine */
+.bar-shine {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 55%);
+}
+
+/* Celebration rays behind badges and results */
+.rays {
+  background: repeating-conic-gradient(from 0deg, rgba(255, 200, 61, 0.35) 0deg 12deg, rgba(255, 200, 61, 0) 12deg 30deg);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%);
+  mask: radial-gradient(circle, #000 25%, transparent 70%);
+  animation: ww-spin 14s linear infinite;
+}
+@keyframes ww-spin { to { transform: rotate(360deg); } }
+
+@keyframes ww-pop-in { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+.pop-in { animation: ww-pop-in 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .rays { animation: none; }
 }

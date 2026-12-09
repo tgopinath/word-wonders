@@ -22,9 +22,11 @@ export function Games() {
             {GAMES.filter((g) => g.kind === kind).map((g) => (
               <button key={g.id} type="button" disabled={!g.ready}
                 onClick={() => { sfx.pop(); if (g.id === 'find') setParams({ play: 'find' }); else if (g.path) nav(g.path) }}
-                className="relative rounded-[26px] p-4 text-left shadow-[0_6px_0_rgba(0,0,0,0.05)] transition-transform enabled:hover:-translate-y-1 disabled:cursor-not-allowed focus-visible:outline-4 focus-visible:outline-sky-400"
-                style={{ background: g.bg }}>
-                <span className={`emoji-3d text-5xl ${g.ready ? '' : 'opacity-50 grayscale'}`} aria-hidden>{g.emoji}</span>
+                className={`relative rounded-[26px] p-4 text-left ring-1 ring-black/[0.03] transition-transform enabled:hover:-translate-y-1 disabled:cursor-not-allowed focus-visible:outline-4 focus-visible:outline-sky-400 ${g.ready ? 'press shadow-[0_6px_0_rgba(43,31,74,0.08),0_14px_24px_-12px_rgba(43,31,74,0.35),inset_0_1px_0_rgba(255,255,255,0.9)]' : 'shadow-[0_4px_0_rgba(43,31,74,0.04)]'}`}
+                style={{ background: `radial-gradient(120% 90% at 85% 0%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 55%), ${g.bg}` }}>
+                <span className="grid h-16 w-16 place-items-center rounded-[22px] bg-white/70 shadow-[inset_0_1px_0_#fff,0_4px_10px_-4px_rgba(60,30,90,0.25)]" aria-hidden>
+                  <span className={`emoji-3d text-[2.6rem] ${g.ready ? '' : 'opacity-50 grayscale'}`}>{g.emoji}</span>
+                </span>
                 <p className="mt-2 font-display text-lg font-bold leading-tight text-[#2B1F4A]">{g.name}</p>
                 <p className="text-sm text-[#6B5F86]">{g.description}</p>
                 <span className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-bold ${g.ready ? 'bg-[#4CC26B] text-white' : 'bg-white/70 text-[#9A8FB3]'}`}>{g.ready ? 'Play' : 'Coming soon'}</span>
@@ -46,8 +48,9 @@ function LessonPicker({ onClose }: { onClose: () => void }) {
   return (
     <motion.div className="fixed inset-0 z-50 grid place-items-end bg-[#2B1F4A]/40 sm:place-items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       role="dialog" aria-modal="true" aria-label="Choose a lesson" onClick={onClose}>
-      <motion.div initial={{ y: 60 }} animate={{ y: 0 }} exit={{ y: 60 }} onClick={(e) => e.stopPropagation()}
-        className="max-h-[85vh] w-full overflow-y-auto rounded-t-[32px] bg-[#FFF9F0] p-5 sm:max-w-2xl sm:rounded-[32px]">
+      <motion.div initial={{ y: 80 }} animate={{ y: 0 }} exit={{ y: 80 }} transition={{ type: 'spring', stiffness: 320, damping: 30 }} onClick={(e) => e.stopPropagation()}
+        className="max-h-[85vh] w-full overflow-y-auto rounded-t-[32px] bg-gradient-to-b from-[#FFFDF8] to-[#FFF6EA] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-20px_50px_-20px_rgba(43,31,74,0.45)] sm:max-w-2xl sm:rounded-[32px]">
+        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#2B1F4A]/15 sm:hidden" aria-hidden />
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-display text-2xl font-bold text-[#2B1F4A]">🎯 Pick a lesson</h2>
           <Button size="sm" tone="white" onClick={onClose} aria-label="Close">✕</Button>
@@ -63,7 +66,7 @@ function LessonPicker({ onClose }: { onClose: () => void }) {
             const open = explored === l.wordIds.length
             const res = progress.lessons[l.id]
             return (
-              <div key={l.id} className="flex items-center gap-3 rounded-[20px] p-3" style={{ background: c.bg }}>
+              <div key={l.id} className="flex items-center gap-3 rounded-[20px] p-3 ring-1 ring-black/[0.03] shadow-[0_3px_0_rgba(43,31,74,0.05)]" style={{ background: c.bg }}>
                 <span className="emoji-3d text-3xl" aria-hidden>{c.emoji}</span>
                 <div className="min-w-0 flex-1">
                   <p className="font-display font-bold text-[#2B1F4A]">{c.name} · Lesson {l.index + 1}</p>

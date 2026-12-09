@@ -25,10 +25,11 @@ function Shell() {
   useEffect(() => { pronunciation.stop(); window.scrollTo(0, 0) }, [loc.pathname])
 
   return (
-    <div className="min-h-dvh pb-32">
-      <main className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-8">
+    <div className="min-h-dvh pb-[calc(8rem+env(safe-area-inset-bottom))]">
+      <div className="app-backdrop" aria-hidden />
+      <main className="mx-auto max-w-6xl pt-[max(1.25rem,env(safe-area-inset-top))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:pl-6 sm:pr-6 sm:pt-8">
         <AnimatePresence mode="wait">
-          <motion.div key={loc.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
+          <motion.div key={loc.pathname} initial={{ opacity: 0, y: 14, scale: 0.99 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
             <Routes location={loc}>
               <Route path="/" element={<Home />} />
               <Route path="/explore" element={<Explore />} />
@@ -47,12 +48,12 @@ function Shell() {
       <NavBar />
       <BadgeToast />
       {overLimit && (
-        <div className="fixed inset-0 z-[70] grid place-items-center bg-white p-6 text-center" role="dialog" aria-modal="true" aria-label="Break time">
+        <div className="fixed inset-0 z-[70] grid place-items-center bg-gradient-to-b from-[#2B1F4A] to-[#4B3A8A] p-6 text-center text-white" role="dialog" aria-modal="true" aria-label="Break time">
           <div>
             <p className="text-8xl" aria-hidden>🌙</p>
-            <h1 className="mt-4 font-display text-4xl font-bold text-[#2B1F4A]">Time for a break!</h1>
-            <p className="mt-2 text-xl text-[#6B5F86]">You learned so much today. See you tomorrow!</p>
-            <Link to="/parent" className="mt-6 inline-block font-display font-semibold text-[#5B3CC4] underline">Grown-ups</Link>
+            <h1 className="mt-4 font-display text-4xl font-bold text-white">Time for a break!</h1>
+            <p className="mt-2 text-xl text-white/80">You learned so much today. See you tomorrow!</p>
+            <Link to="/parent" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-white/15 px-5 font-display font-semibold text-white">Grown-ups</Link>
           </div>
         </div>
       )}
