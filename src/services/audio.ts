@@ -110,3 +110,19 @@ class RecordedFirstPronunciation implements PronunciationService {
 }
 
 export const pronunciation = new RecordedFirstPronunciation(new SpeechSynthesisPronunciation())
+
+/** Tamil speech, only when the device has a Tamil voice (most Android phones do; many desktops don't). */
+export function tamilVoice(): SpeechSynthesisVoice | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null
+  return speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('ta')) ?? null
+}
+export function speakTamil(text: string) {
+  const v = tamilVoice()
+  if (!v) return
+  pronunciation.stop()
+  const u = new SpeechSynthesisUtterance(text)
+  u.voice = v
+  u.lang = v.lang
+  u.rate = 0.85
+  speechSynthesis.speak(u)
+}

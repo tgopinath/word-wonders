@@ -23,6 +23,10 @@ export const BADGES: Badge[] = [
   { id: 'listening-champ', name: 'Listening Champion', emoji: '🎧', description: 'Listen to 30 words', earned: (p) => Object.values(p.words).reduce((n, w) => n + w.heard, 0) >= 30 },
   { id: 'repeat-star', name: 'Super Speaker', emoji: '🎤', description: 'Say 10 words out loud', earned: (p) => Object.values(p.words).filter((w) => w.repeated).length >= 10 },
   { id: 'streak-3', name: '3-Day Streak', emoji: '🔥', description: 'Learn 3 days in a row', earned: (p) => p.streak.count >= 3 },
+  { id: 'game-explorer', name: 'Game Explorer', emoji: '🧩', description: 'Play 5 different word games', earned: (p) => new Set(Object.keys(p.games ?? {}).map((k) => k.split('/')[0])).size + (Object.keys(p.lessons).length ? 1 : 0) >= 5 },
+  { id: 'spelling-bee', name: 'Spelling Bee', emoji: '🐝', description: 'Spell 20 words', earned: (p) => Object.entries(p.games ?? {}).filter(([k]) => k.startsWith('spell/')).reduce((n, [, g]) => n + g.correct, 0) >= 20 },
+  { id: 'bookworm', name: 'Bookworm', emoji: '📚', description: 'Read 3 storybooks to the end', earned: (p) => Object.keys(p.stories ?? {}).length >= 3 },
+  { id: 'little-singer', name: 'Little Singer', emoji: '🎵', description: 'Sing 3 songs to the end', earned: (p) => Object.keys(p.songs ?? {}).length >= 3 },
   { id: 'vocab-master', name: 'Vocabulary Master', emoji: '👑', description: 'Explore 100 words', earned: (p) => exploredCount(p) >= 100 },
 ]
 

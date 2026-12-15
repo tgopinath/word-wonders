@@ -14,6 +14,9 @@ export interface WordProgress {
 
 export interface LessonResult { stars: number; best: number; plays: number; completedAt: number }
 
+/** One word game played on one word set, e.g. "spell/fruits". */
+export interface GameResult { plays: number; best: number; correct: number; total: number; lastAt: number }
+
 export interface Profile {
   id: string
   name: string
@@ -35,6 +38,12 @@ export interface ChildProgress {
   quiz: { correct: number; total: number }
   lastCategory?: string
   dailyDone: Record<string, boolean>
+  /** Word games other than Find the Object, keyed "<game>/<set>". Optional: older saves lack it. */
+  games?: Record<string, GameResult>
+  /** Storybook id -> times read to the end */
+  stories?: Record<string, number>
+  /** Song id -> times sung to the end */
+  songs?: Record<string, number>
 }
 
 export interface Settings {
@@ -42,6 +51,8 @@ export interface Settings {
   slowSpeech: boolean
   dailyLimitMin: number // 0 = no limit
   parentPin: string // optional 4-digit; empty = math gate
+  /** Show Tamil names next to English words. Optional: older saves lack it. */
+  tamil?: boolean
 }
 
 export interface AppState {

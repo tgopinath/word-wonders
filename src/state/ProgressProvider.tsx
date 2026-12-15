@@ -22,6 +22,11 @@ interface Ctx {
   addStars(n: number): void
   completeLesson(lessonId: string, stars: number): { bonus: number; firstTime: boolean }
   completeDaily(): boolean
+  /** Finish a word game; returns true the first time this game/set is completed. */
+  completeGame(key: string, stars: number, correct: number, total: number): boolean
+  /** Read a storybook / sing a song to the end; returns true (and +3 stars) the first time. */
+  finishStory(id: string): boolean
+  finishSong(id: string): boolean
   updateSettings(s: Partial<Settings>): void
   updateProfile(id: string, p: Partial<Profile>): void
   addProfile(p: Omit<Profile, 'id' | 'createdAt'>): void
@@ -145,6 +150,28 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       if (stateRef.current.progress[stateRef.current.activeProfileId]?.dailyDone[d]) return false
       update((p) => ({ ...p, stars: p.stars + 3, dailyDone: { ...p.dailyDone, [d]: true } }))
       return true
+    },
+    completeGame: (key, stars, correct, total) => {
+      const prev = stateRef.current.progress[stateRef.current.activeProfileId]?.games?.[key]
+      update((p) => {
+        const g = p.games?.[key]
+        return {
+          ...p,
+          stars: p.stars + stars,
+          games: { ...p.games, [key]: { plays: (g?.plays ?? 0) + 1, best: Math.max(stars, g?.best ?? 0), correct: (g?.correct ?? 0) + correct, total: (g?.total ?? 0) + total, lastAt: Date.now() } },
+        }
+      })
+      return !prev
+    },
+    finishStory: (id) => {
+      const first = !stateRef.current.progress[stateRef.current.activeProfileId]?.stories?.[id]
+      update((p) => ({ ...bumpStreak(p), stars: p.stars + (first ? 3 : 0), stories: { ...p.stories, [id]: (p.stories?.[id] ?? 0) + 1 } }))
+      return first
+    },
+    finishSong: (id) => {
+      const first = !stateRef.current.progress[stateRef.current.activeProfileId]?.songs?.[id]
+      update((p) => ({ ...bumpStreak(p), stars: p.stars + (first ? 3 : 0), songs: { ...p.songs, [id]: (p.songs?.[id] ?? 0) + 1 } }))
+      return first
     },
     updateSettings: (s) => setState((st) => ({ ...st, settings: { ...st.settings, ...s } })),
     updateProfile: (id, patch) => setState((st) => ({

@@ -9,6 +9,7 @@ import { categoryById } from '../data/categories'
 import { wordById, wordsInCategory } from '../data/vocabulary'
 import { useSpeech } from '../hooks/useSpeech'
 import { sfx } from '../services/sfx'
+import { speakTamil, tamilVoice } from '../services/audio'
 import { useProgress } from '../state/ProgressProvider'
 import type { Category, VocabItem } from '../types'
 
@@ -32,7 +33,7 @@ export function WordDetail() {
 function WordView({ item, cat }: { item: VocabItem; cat: Category }) {
   const nav = useNavigate()
   const [params] = useSearchParams()
-  const { progress, markExplored, markHeard, toggleFavorite, completeDaily } = useProgress()
+  const { state, progress, markExplored, markHeard, toggleFavorite, completeDaily } = useProgress()
   const { speak, speaking, available } = useSpeech()
   const [playKey, setPlayKey] = useState(0)
   const [revealed, setRevealed] = useState(!!progress.words[item.id]?.explored)
@@ -111,6 +112,7 @@ function WordView({ item, cat }: { item: VocabItem; cat: Category }) {
               <motion.div key="shown" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
                 <Card className="p-6">
                   <WordLetters word={item.word} color={cat.color} active={speakingWord} />
+                  {state.settings.tamil && <TamilName item={item} color={cat.color} />}
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <motion.button type="button" onClick={() => { void sayWord() }} whileTap={{ scale: 0.9 }}
                       className="gloss grid h-20 w-20 place-items-center rounded-full text-4xl text-white focus-visible:outline-4 focus-visible:outline-sky-400"
@@ -346,5 +348,28 @@ function QuickCheck({ item, cat }: { item: VocabItem; cat: Category }) {
           : picked ? <span className="text-[#B07A00]">Almost! Hint: {item.hint}</span> : null}
       </p>
     </Card>
+  )
+}
+
+/** Tamil name under the English word (second-language mode). Words without a certain translation show a note. */
+function TamilName({ item, color }: { item: VocabItem; color: string }) {
+  const ta = item.translations?.ta?.word
+  const [hasVoice, setHasVoice] = useState(() => !!tamilVoice())
+  useEffect(() => {
+    if (hasVoice || typeof speechSynthesis === 'undefined') return
+    const on = () => setHasVoice(!!tamilVoice())
+    speechSynthesis.addEventListener?.('voiceschanged', on)
+    return () => speechSynthesis.removeEventListener?.('voiceschanged', on)
+  }, [hasVoice])
+  if (!ta) return <p className="mt-2 text-sm font-semibold text-[#9A8FB3]">தமிழ்: no Tamil name for this word yet</p>
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl px-4 py-2" style={{ background: `${color}14` }}>
+      <span className="text-sm font-bold uppercase tracking-wide text-[#9A8FB3]">தமிழ்</span>
+      <span lang="ta" className="text-3xl font-bold" style={{ color }}>{ta}</span>
+      {hasVoice && (
+        <button type="button" onClick={() => { sfx.tap(); speakTamil(ta) }} aria-label={`Hear ${item.word} in Tamil`}
+          className="press grid h-12 w-12 place-items-center rounded-full bg-white text-2xl shadow-[0_3px_0_#E3DCF0] focus-visible:outline-4 focus-visible:outline-sky-400">🔊</button>
+      )}
+    </div>
   )
 }

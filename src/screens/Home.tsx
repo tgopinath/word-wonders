@@ -113,7 +113,7 @@ export function Home() {
           <Link to="/games" className="font-display font-semibold text-[#5B3CC4] underline-offset-4 hover:underline">All games →</Link>
         </div>
         <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
-          {GAMES.slice(0, 6).map((g) => (
+          {GAMES.filter((g) => g.id !== 'explore').map((g) => (
             <Link key={g.id} to={g.ready && g.path ? g.path : '/games'} className="press w-40 shrink-0 snap-start rounded-[24px] p-4 ring-1 ring-black/[0.03] shadow-[0_6px_0_rgba(43,31,74,0.07),0_12px_20px_-12px_rgba(43,31,74,0.3),inset_0_1px_0_rgba(255,255,255,0.9)]" style={{ background: `radial-gradient(120% 90% at 85% 0%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 55%), ${g.bg}` }}>
               <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-white/70 shadow-[inset_0_1px_0_#fff,0_4px_10px_-4px_rgba(60,30,90,0.25)]" aria-hidden><span className="emoji-3d text-4xl">{g.emoji}</span></span>
               <p className="mt-2 font-display font-bold leading-tight text-[#2B1F4A]">{g.name}</p>

@@ -1,5 +1,6 @@
 import type { Lesson, VocabItem } from '../types'
 import { CATEGORIES, categoryById } from './categories'
+import { TAMIL } from './tamil'
 import { ALPHABET, WORDS } from './words'
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
@@ -53,6 +54,7 @@ function build(): VocabItem[] {
         scene: (scene ?? `${emoji}`).split(' '),
         level: cat.level,
         related: [],
+        translations: TAMIL[id] ? { ta: { word: TAMIL[id] } } : undefined,
       })
     })
   }
@@ -102,3 +104,8 @@ export function lessonById(id: string): Lesson | undefined {
   if (!m) return undefined
   return lessonsForCategory(m[1]).find((l) => l.id === id)
 }
+
+/** Words whose English spelling appears in more than one category (Orange, Hot, Teacher…). */
+const COUNT = new Map<string, number>()
+for (const w of VOCABULARY) COUNT.set(w.word.toLowerCase(), (COUNT.get(w.word.toLowerCase()) ?? 0) + 1)
+export const isAmbiguous = (w: VocabItem) => (COUNT.get(w.word.toLowerCase()) ?? 0) > 1

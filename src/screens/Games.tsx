@@ -6,22 +6,28 @@ import { GAMES } from '../data/games'
 import { lessonsForCategory } from '../data/vocabulary'
 import { sfx } from '../services/sfx'
 import { useProgress } from '../state/ProgressProvider'
+import { categoriesFor, type WordGameId } from '../games/wordGames'
+
+const WORD_GAMES: WordGameId[] = ['listen', 'picture', 'shadow', 'odd', 'spell', 'memory', 'sort']
+const SECTIONS = [['mode', 'Learning modes'], ['mini', 'Mini-games'], ['read', 'Read and sing']] as const
 
 export function Games() {
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
-  const picking = params.get('play') === 'find'
+  const play = params.get('play')
+  const picking = play === 'find'
+  const wordGame = WORD_GAMES.find((g) => g === play)
 
   return (
     <div className="space-y-6">
       <h1 className="font-display text-4xl font-bold text-[#2B1F4A]">Games</h1>
-      {(['mode', 'mini'] as const).map((kind) => (
+      {SECTIONS.map(([kind, heading]) => (
         <section key={kind} aria-labelledby={`${kind}-h`}>
-          <h2 id={`${kind}-h`} className="mb-3 font-display text-2xl font-bold text-[#2B1F4A]">{kind === 'mode' ? 'Learning modes' : 'Mini-games'}</h2>
+          <h2 id={`${kind}-h`} className="mb-3 font-display text-2xl font-bold text-[#2B1F4A]">{heading}</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {GAMES.filter((g) => g.kind === kind).map((g) => (
               <button key={g.id} type="button" disabled={!g.ready}
-                onClick={() => { sfx.pop(); if (g.id === 'find') setParams({ play: 'find' }); else if (g.path) nav(g.path) }}
+                onClick={() => { sfx.pop(); if (g.path?.startsWith('/games?play=')) setParams({ play: g.id }); else if (g.path) nav(g.path) }}
                 className={`relative rounded-[26px] p-4 text-left ring-1 ring-black/[0.03] transition-transform enabled:hover:-translate-y-1 disabled:cursor-not-allowed focus-visible:outline-4 focus-visible:outline-sky-400 ${g.ready ? 'press shadow-[0_6px_0_rgba(43,31,74,0.08),0_14px_24px_-12px_rgba(43,31,74,0.35),inset_0_1px_0_rgba(255,255,255,0.9)]' : 'shadow-[0_4px_0_rgba(43,31,74,0.04)]'}`}
                 style={{ background: `radial-gradient(120% 90% at 85% 0%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 55%), ${g.bg}` }}>
                 <span className="grid h-16 w-16 place-items-center rounded-[22px] bg-white/70 shadow-[inset_0_1px_0_#fff,0_4px_10px_-4px_rgba(60,30,90,0.25)]" aria-hidden>
@@ -37,6 +43,7 @@ export function Games() {
       ))}
 
       <AnimatePresence>{picking && <LessonPicker onClose={() => setParams({})} />}</AnimatePresence>
+      <AnimatePresence>{wordGame && <SetPicker game={wordGame} onClose={() => setParams({})} />}</AnimatePresence>
     </div>
   )
 }
@@ -78,6 +85,42 @@ function LessonPicker({ onClose }: { onClose: () => void }) {
               </div>
             )
           }))}
+        </div>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+/** Choose the word set for a word game: any category, or a mix of everything. */
+function SetPicker({ game, onClose }: { game: WordGameId; onClose: () => void }) {
+  const nav = useNavigate()
+  const { progress } = useProgress()
+  const info = GAMES.find((g) => g.id === game)!
+  const best = (set: string) => progress.games?.[`${game}/${set}`]?.best
+  return (
+    <motion.div className="fixed inset-0 z-50 grid place-items-end bg-[#2B1F4A]/40 sm:place-items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      role="dialog" aria-modal="true" aria-label={`Choose words for ${info.name}`} onClick={onClose}>
+      <motion.div initial={{ y: 80 }} animate={{ y: 0 }} exit={{ y: 80 }} transition={{ type: 'spring', stiffness: 320, damping: 30 }} onClick={(e) => e.stopPropagation()}
+        className="max-h-[85vh] w-full overflow-y-auto rounded-t-[32px] bg-gradient-to-b from-[#FFFDF8] to-[#FFF6EA] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-20px_50px_-20px_rgba(43,31,74,0.45)] sm:max-w-2xl sm:rounded-[32px]">
+        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#2B1F4A]/15 sm:hidden" aria-hidden />
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-display text-2xl font-bold text-[#2B1F4A]">{info.emoji} {info.name}</h2>
+          <Button size="sm" tone="white" onClick={onClose} aria-label="Close">✕</Button>
+        </div>
+        <p className="mb-3 font-display font-semibold text-[#6B5F86]">Which words shall we play with?</p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <button type="button" onClick={() => nav(`/play/${game}/mix`)}
+            className="press flex min-h-20 items-center gap-3 rounded-[20px] bg-gradient-to-br from-[#E9E0FF] to-[#FFE3F1] p-3 text-left ring-1 ring-black/[0.03] shadow-[0_3px_0_rgba(43,31,74,0.06)] focus-visible:outline-4 focus-visible:outline-sky-400">
+            <span className="emoji-3d text-3xl" aria-hidden>🎲</span>
+            <span><span className="block font-display font-bold text-[#2B1F4A]">Mix of everything</span>{best('mix') != null && <span className="text-sm text-[#6B5F86]">Best ⭐ {best('mix')}</span>}</span>
+          </button>
+          {categoriesFor(game).map((c) => (
+            <button key={c.id} type="button" onClick={() => nav(`/play/${game}/${c.id}`)}
+              className="press flex min-h-20 items-center gap-3 rounded-[20px] p-3 text-left ring-1 ring-black/[0.03] shadow-[0_3px_0_rgba(43,31,74,0.06)] focus-visible:outline-4 focus-visible:outline-sky-400" style={{ background: c.bg }}>
+              <span className="emoji-3d text-3xl" aria-hidden>{c.emoji}</span>
+              <span className="min-w-0"><span className="block font-display font-bold leading-tight text-[#2B1F4A]">{c.name}</span>{best(c.id) != null && <span className="text-sm text-[#6B5F86]">Best ⭐ {best(c.id)}</span>}</span>
+            </button>
+          ))}
         </div>
       </motion.div>
     </motion.div>

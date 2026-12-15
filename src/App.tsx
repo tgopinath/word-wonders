@@ -4,7 +4,9 @@ import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { BadgeToast } from './components/Celebration'
 import { NavBar } from './components/NavBar'
 import { FindObjectGame } from './games/FindObject'
+import { PlayGame } from './games/PlayGame'
 import { pronunciation } from './services/audio'
+import { stopMusic } from './services/music'
 import { CategoryGallery } from './screens/CategoryGallery'
 import { Explore } from './screens/Explore'
 import { Favorites } from './screens/Favorites'
@@ -12,6 +14,8 @@ import { Games } from './screens/Games'
 import { Home } from './screens/Home'
 import { MyLearning } from './screens/MyLearning'
 import { Parent } from './screens/Parent'
+import { SongPlayer, Songs } from './screens/Songs'
+import { StoryReader, Stories } from './screens/Stories'
 import { WordDetail } from './screens/WordDetail'
 import { ProgressProvider, useProgress } from './state/ProgressProvider'
 
@@ -22,7 +26,7 @@ function Shell() {
   const overLimit = limit > 0 && secondsToday >= limit * 60 && !loc.pathname.startsWith('/parent')
 
   // Stop speech and scroll to top on navigation (no auto-play on transitions).
-  useEffect(() => { pronunciation.stop(); window.scrollTo(0, 0) }, [loc.pathname])
+  useEffect(() => { pronunciation.stop(); stopMusic(); window.scrollTo(0, 0) }, [loc.pathname])
 
   return (
     <div className="min-h-dvh pb-[calc(8rem+env(safe-area-inset-bottom))]">
@@ -36,6 +40,11 @@ function Shell() {
               <Route path="/category/:catId" element={<CategoryGallery />} />
               <Route path="/word/:wordId" element={<WordDetail />} />
               <Route path="/play/find/:lessonId" element={<FindObjectGame />} />
+              <Route path="/play/:game/:set" element={<PlayGame />} />
+              <Route path="/stories" element={<Stories />} />
+              <Route path="/stories/:storyId" element={<StoryReader />} />
+              <Route path="/songs" element={<Songs />} />
+              <Route path="/songs/:songId" element={<SongPlayer />} />
               <Route path="/games" element={<Games />} />
               <Route path="/learning" element={<MyLearning />} />
               <Route path="/favorites" element={<Favorites />} />
