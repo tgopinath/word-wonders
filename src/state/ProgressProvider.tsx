@@ -5,6 +5,7 @@ import {
   type AppState, type ChildProgress, type Profile, type Settings,
 } from '../services/progress'
 import { setSfxEnabled } from '../services/sfx'
+import { awardBadges, btScore, cloudLoad, cloudSave, mergeCloud } from '../services/baniantree'
 
 interface Ctx {
   state: AppState
@@ -39,9 +40,22 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { localProgressRepo.save(state) }, [state])
   useEffect(() => { setSfxEnabled(state.settings.soundEffects) }, [state.settings.soundEffects])
+  // Baniantree account: merge saved progress in once, then keep it in sync (no-op outside the games site).
+  useEffect(() => {
+    cloudLoad(() => {
+      setState((s) => mergeCloud(s))
+      const s = stateRef.current
+      const p = s.progress[s.activeProfileId]
+      if (p) { awardBadges(p.badges); btScore(p.stars) }
+      cloudSave(s)
+    })
+  }, [])
+  useEffect(() => { cloudSave(state) }, [state])
 
   const profile = state.profiles.find((p) => p.id === state.activeProfileId) ?? state.profiles[0]
   const progress = state.progress[profile.id] ?? emptyProgress()
+  useEffect(() => { awardBadges(progress.badges) }, [progress.badges])
+  useEffect(() => { btScore(progress.stars) }, [progress.stars])
 
   /** Apply a change to the active child's progress, then award any newly earned badges. */
   const update = useCallback((fn: (p: ChildProgress) => ChildProgress) => {
