@@ -346,6 +346,20 @@ export const WORDS: Record<string, Row[]> = {
     ['Balloon', '🎈', 'float', 'A rubber toy filled with air.', 'I have a red balloon.', 'Filled with air.', '🎈 🎉 🥳'],
     ['Teddy Bear', '🧸', 'wave', 'A soft, cuddly toy bear.', 'I hug my teddy bear.', 'A soft cuddly toy.', '🧸 🤗 😴'],
   ],
+  science: [
+    ['Planet', '🪐', 'rotate', 'A big round world that moves around a star.', 'Earth is our planet.', 'It goes round and round the Sun.', '☀️ 🪐 🌍'],
+    ['Magnet', '🧲', 'shake', 'A magnet pulls iron things towards it.', 'The magnet picks up the pins.', 'It pulls iron things close.', '🧲 ➡️ 📎'],
+    ['Microscope', '🔬', 'pulse', 'A tool that makes tiny things look big.', 'I see a tiny bug in the microscope.', 'It makes tiny things look big.', '🔬 👀 🦠'],
+    ['Telescope', '🔭', 'rotate', 'A tool for looking at faraway things in the sky.', 'We look at the Moon with a telescope.', 'It helps us see the stars.', '🔭 🌙 ⭐'],
+    ['Battery', '🔋', 'pulse', 'A battery stores power for toys and phones.', 'My toy car needs a battery.', 'It gives power to toys.', '🔋 ➡️ 🚗'],
+    ['Bulb', '💡', 'pulse', 'A glass bulb makes light when power flows in.', 'Switch on the bulb, please.', 'It glows and gives light.', '🔌 💡 ✨'],
+    ['Thermometer', '🌡️', 'grow', 'A tool that tells how hot or cold something is.', 'The thermometer says it is hot today.', 'It tells hot or cold.', '🌡️ ☀️ 🥵'],
+    ['Volcano', '🌋', 'shake', 'A mountain that can blow out hot melted rock.', 'The volcano is puffing smoke.', 'A mountain with fire inside.', '🌋 💨 🔥'],
+    ['Germ', '🦠', 'wiggle', 'A tiny living thing that can make us sick.', 'Wash your hands to wash away germs.', 'Too tiny to see. Wash it away!', '🦠 🧼 🙌'],
+    ['Atom', '⚛️', 'spin', 'The tiniest building block of everything.', 'Everything is made of atoms.', 'Everything is made of these.', '⚛️ ➡️ 🌍'],
+    ['Satellite', '🛰️', 'float', 'A machine that goes around the Earth in space.', 'A satellite sends TV to our home.', 'It goes around the Earth.', '🌍 🛰️ 📡'],
+    ['Seedling', '🌱', 'grow', 'A baby plant that has just come out of a seed.', 'Our seedling needs water and sun.', 'A baby plant.', '🌰 🌱 🌻'],
+  ],
 }
 
 /** A is for … words used to build the Alphabets category (26 entries). */

@@ -16,7 +16,7 @@ try {
   const { CATEGORIES } = await load('/src/data/categories.ts')
   const { GAMES } = await load('/src/data/games.ts')
 
-  ok(VOCABULARY.length === 314, `314 words (got ${VOCABULARY.length})`)
+  ok(VOCABULARY.length === 326, `326 words (got ${VOCABULARY.length})`)
   for (const id of Object.keys(TAMIL)) ok(!!wordById(id), `Tamil key ${id} is a real word`)
   for (const [id, ta] of Object.entries(TAMIL)) ok(/^[஀-௿ ]+$/.test(ta), `Tamil text for ${id} is Tamil script`)
   const withTa = VOCABULARY.filter((w) => w.translations?.ta).length
@@ -87,9 +87,20 @@ try {
       }
     }
   }
+  // Count and Add: every round's answer is among the options and inside the age range
+  for (const age of ['3-5', '6-8', '9-10']) {
+    for (let k = 0; k < 50; k++) {
+      for (const r of G.countRounds(G.poolFor('count', 'mix'), age)) {
+        ok(r.options.includes(r.answer), `count/${age}: answer in options`)
+        ok(r.kind === 'more' || (r.answer >= 0 && r.answer <= G.countMax(age)), `count/${age}: answer in range (${r.kind} ${r.a} ${r.b})`)
+        if (r.kind === 'more') ok(r.a !== r.b && r.answer === (r.a > r.b ? 0 : 1), `count/${age}: one group has more`)
+      }
+    }
+  }
+  ok(G.categoriesFor('count').length >= 12, 'count offers 12+ categories')
   console.log(`Word games: ${games.length} new + Find the Object, ${sets} game/word-set combinations`)
   ok(GAMES.every((g) => g.ready), 'every listed game is playable')
-  ok(CATEGORIES.length === 25, '25 categories')
+  ok(CATEGORIES.length === 26, '26 categories')
 } catch (e) {
   failures++
   console.error(e)

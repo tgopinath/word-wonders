@@ -63,6 +63,7 @@ const SETTING: Record<string, { place: string; sceneEmoji: string; verb: 'sees' 
   actions: { place: 'the playground', sceneEmoji: '🛝', verb: 'learns', end: 'has a big yawn after so much moving' },
   opposites: { place: 'the topsy-turvy town', sceneEmoji: '🎪', verb: 'learns', end: 'laughs at all the opposites' },
   everyday: { place: 'the toy room', sceneEmoji: '🧸', verb: 'sees', end: 'puts everything back in its place' },
+  science: { place: 'the science lab', sceneEmoji: '🧪', verb: 'learns', end: 'writes everything in a lab notebook' },
 }
 
 /** Words that read naturally with "some" or "the" instead of "a / an". */

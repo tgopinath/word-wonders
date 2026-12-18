@@ -8,7 +8,7 @@ import { sfx } from '../services/sfx'
 import { useProgress } from '../state/ProgressProvider'
 import { categoriesFor, type WordGameId } from '../games/wordGames'
 
-const WORD_GAMES: WordGameId[] = ['listen', 'picture', 'shadow', 'odd', 'spell', 'memory', 'sort']
+const WORD_GAMES: WordGameId[] = ['listen', 'picture', 'shadow', 'odd', 'spell', 'memory', 'sort', 'count']
 const SECTIONS = [['mode', 'Learning modes'], ['mini', 'Mini-games'], ['read', 'Read and sing']] as const
 
 export function Games() {

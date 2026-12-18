@@ -13,8 +13,9 @@ npm run build
 ## What works today
 
 - **First learning journey, end to end:** Home → Fruits → Apple → tap the animated apple → pronunciation → word, meaning, example sentence, picture story → Listen & repeat → Quick check → Find the Object game → Results → stars, lesson bonus, badges.
-- 25 categories, 314 words (24 × 12 + 26 letters), 3 levels, lessons of 6 words.
+- 26 categories, 326 words (25 × 12 + 26 letters), including **Science Words** (planet, magnet, microscope, germ, volcano…), 3 levels, lessons of 6 words.
 - 24 animation types; custom SVG art for Apple (bites) and Banana (peels); emoji art with per-word animations and effects for every other word.
+- **Count and Add (maths):** count the pictures, add two groups, take some away and find which group has more, using the word pictures of any category; numbers grow with age (to 5, 10 or 20) and every answer shows its number word.
 - **8 word games**, all built from the word data: Find the Object (lessons + spaced-repetition revision), Listen and Identify, Spell the Word (letter tiles; decoy letters for older children), Picture Quiz, Memory Match (picture ↔ word), Odd One Out (never pairs related categories), Word Sorting (tap or drag into baskets), Shadow Matching. Each one can be played on any category or a random mix: 179 game × word-set combinations, with fresh rounds every time.
 - **31 read-aloud storybooks** (406 pages): 6 hand-written stories that mix categories, plus a "word walk" book per category in which an original character (Mia the Mouse, Bo the Bear…) meets every word. “Read to me” reads each page and turns it; vocabulary words are coloured and open the word page; swipe to turn pages.
 - **33 sing-along songs**: 9 rhymes plus a word song per category. Every lyric is original. Melodies are public-domain traditional tunes (Twinkle Twinkle, Frère Jacques, London Bridge, Mary Had a Little Lamb, Row Row Row Your Boat) or original, played with Web Audio; the voice is speech synthesis. Modes: sing along, music only, say the words. The picture stage dances to the beat.
@@ -27,7 +28,7 @@ npm run build
 
 ## Not built yet
 
-Recorded native-speaker audio, recorded video, Tamil sentences, more languages, avatar accessories and unlockable backgrounds, code splitting, Three.js/Lottie assets. Maths and other school subjects are out of scope for a vocabulary app.
+Recorded native-speaker audio, recorded video, Tamil sentences, more languages, avatar accessories and unlockable backgrounds, code splitting, Three.js/Lottie assets.
 
 ## Checks
 

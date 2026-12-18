@@ -5,8 +5,9 @@ import { ChoiceGame } from './ChoiceGame'
 import { MemoryGame } from './MemoryGame'
 import { SortGame } from './SortGame'
 import { SpellGame } from './SpellGame'
+import { CountGame } from './CountGame'
 
-const IDS: WordGameId[] = ['listen', 'picture', 'shadow', 'odd', 'spell', 'memory', 'sort']
+const IDS: WordGameId[] = ['listen', 'picture', 'shadow', 'odd', 'spell', 'memory', 'sort', 'count']
 
 /** /play/:game/:set — a word game on one category, or "mix". */
 export function PlayGame() {
@@ -20,5 +21,6 @@ export function PlayGame() {
   if (g === 'spell') return <SpellGame key={key} set={set} />
   if (g === 'memory') return <MemoryGame key={key} set={set} />
   if (g === 'sort') return <SortGame key={key} set={set} />
+  if (g === 'count') return <CountGame key={key} set={set} />
   return <ChoiceGame key={key} variant={g} set={set} />
 }

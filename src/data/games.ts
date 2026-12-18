@@ -20,6 +20,7 @@ export const GAMES: GameInfo[] = [
   { id: 'odd', name: 'Odd One Out', emoji: '🤔', bg: '#FFEBD6', kind: 'mini', description: 'Find the one that does not belong.', ready: true, path: '/games?play=odd' },
   { id: 'sort', name: 'Word Sorting', emoji: '🗂️', bg: '#DFF6E3', kind: 'mini', description: 'Sort things into the right baskets.', ready: true, path: '/games?play=sort' },
   { id: 'shadow', name: 'Shadow Matching', emoji: '👤', bg: '#F5E9DC', kind: 'mini', description: 'Which object makes this shadow?', ready: true, path: '/games?play=shadow' },
+  { id: 'count', name: 'Count and Add', emoji: '🧮', bg: '#E2E6FF', kind: 'mini', description: 'Count the pictures, add, take away, find which has more.', ready: true, path: '/games?play=count' },
   { id: 'stories', name: 'Storybooks', emoji: '📚', bg: '#FFF0D4', kind: 'read', description: 'Read-aloud picture stories.', ready: true, path: '/stories' },
   { id: 'songs', name: 'Sing-along Songs', emoji: '🎵', bg: '#DBF1FC', kind: 'read', description: 'Rhymes with music and moving pictures.', ready: true, path: '/songs' },
 ]

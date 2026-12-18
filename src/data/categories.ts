@@ -26,6 +26,7 @@ export const CATEGORIES: Category[] = [
   { id: 'actions', name: 'Action Words', emoji: '🏃', color: '#DB2777', bg: '#FFE0EF', level: 3, blurb: 'Move and do' },
   { id: 'opposites', name: 'Opposite Words', emoji: '↔️', color: '#7C3AED', bg: '#EDE4FF', level: 3, blurb: 'Big and small' },
   { id: 'everyday', name: 'Everyday Objects', emoji: '🔑', color: '#0F7FA8', bg: '#D9F0F8', level: 1, blurb: 'Things we use' },
+  { id: 'science', name: 'Science Words', emoji: '🔬', color: '#0E7490', bg: '#D5F3F8', level: 2, blurb: 'How things work' },
 ]
 
 export const categoryById = (id: string) => CATEGORIES.find((c) => c.id === id)
