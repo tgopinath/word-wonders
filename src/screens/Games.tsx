@@ -28,14 +28,15 @@ export function Games() {
             {GAMES.filter((g) => g.kind === kind).map((g) => (
               <button key={g.id} type="button" disabled={!g.ready}
                 onClick={() => { sfx.pop(); if (g.path?.startsWith('/games?play=')) setParams({ play: g.id }); else if (g.path) nav(g.path) }}
-                className={`group relative flex aspect-[3/4] flex-col justify-end sm:aspect-[4/5] overflow-hidden rounded-[26px] p-2.5 text-left ring-1 ring-black/5 transition-transform enabled:hover:-translate-y-1 disabled:cursor-not-allowed focus-visible:outline-4 focus-visible:outline-sky-400 ${g.ready ? 'press shadow-[0_6px_0_rgba(43,31,74,0.08),0_14px_24px_-12px_rgba(43,31,74,0.35)]' : 'shadow-[0_4px_0_rgba(43,31,74,0.04)]'}`}
-                style={{ background: g.bg }}>
-                <img src={`/cards/games/${g.id}.webp`} alt="" aria-hidden loading="lazy" decoding="async"
-                  className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 ${g.ready ? '' : 'opacity-60 grayscale'}`} />
-                <span className="relative -mx-1.5 -mb-1.5 flex flex-col gap-0.5 rounded-[20px] bg-white/92 p-2.5 sm:p-3 shadow-[0_6px_18px_-8px_rgba(43,31,74,0.45)] ring-1 ring-white/70 backdrop-blur-md">
+                className={`group relative flex flex-col overflow-hidden rounded-[26px] bg-white text-left ring-1 ring-black/5 transition-transform enabled:hover:-translate-y-1 disabled:cursor-not-allowed focus-visible:outline-4 focus-visible:outline-sky-400 ${g.ready ? 'press shadow-[0_6px_0_rgba(43,31,74,0.08),0_14px_24px_-12px_rgba(43,31,74,0.35)]' : 'shadow-[0_4px_0_rgba(43,31,74,0.04)]'}`}>
+                <span className="relative block aspect-[3/4] overflow-hidden" style={{ background: g.bg }}>
+                  <img src={`/cards/games/${g.id}.webp`} alt="" aria-hidden loading="lazy" decoding="async"
+                    className={`absolute inset-0 h-full w-full object-cover object-[50%_62%] transition duration-500 group-hover:scale-105 ${g.ready ? '' : 'opacity-60 grayscale'}`} />
+                </span>
+                <span className="flex flex-1 flex-col gap-0.5 p-2.5 sm:p-3">
                   <span className="flex items-center gap-1">
                     <span className="min-w-0 flex-1 font-display text-base font-bold leading-tight text-[#2B1F4A] sm:text-lg">{g.name}</span>
-                    <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs sm:size-7 sm:text-sm text-white ${g.ready ? 'bg-[#4CC26B]' : 'bg-[#B9B1CC]'}`} aria-hidden>{g.ready ? '▶' : '…'}</span>
+                    <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs text-white sm:size-7 sm:text-sm ${g.ready ? 'bg-[#4CC26B]' : 'bg-[#B9B1CC]'}`} aria-hidden>{g.ready ? '▶' : '…'}</span>
                   </span>
                   <span className="line-clamp-2 text-xs leading-snug text-[#6B5F86] sm:text-sm">{g.description}</span>
                   {!g.ready && <span className="text-xs font-bold text-[#9A8FB3]">Coming soon</span>}
