@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Fredoka", "Baloo 2", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
-  --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-display: "BT Emoji", "Fredoka", "Baloo 2", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --font-sans: "BT Emoji", "Nunito", ui-rounded, system-ui, sans-serif;
 }
 
 :root {
   color-scheme: light;
-  font-family: var(--font-sans);
+  font-family: "BT Emoji", var(--font-sans);
   color: #2B1F4A;
   background: #FBF9FF;
   -webkit-tap-highlight-color: transparent;
@@ -45,7 +45,7 @@ body {
 
 /* Emoji fallback art gets a soft 3D drop shadow */
 .emoji-3d {
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-family: "BT Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   filter: drop-shadow(0 8px 6px rgba(60, 30, 90, 0.18));
   display: inline-block;
 }

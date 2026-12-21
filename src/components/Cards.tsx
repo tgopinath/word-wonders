@@ -14,19 +14,17 @@ export function CategoryCard({ cat, index = 0 }: { cat: Category; index?: number
   return (
     <motion.div initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * 0.03, 0.5) }}>
       <Link to={`/category/${cat.id}`} onClick={() => sfx.pop()}
-        className="press group relative block overflow-hidden rounded-[28px] p-4 ring-1 ring-black/[0.03] transition-transform hover:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
-        style={{ background: `radial-gradient(120% 90% at 85% 0%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 55%), ${cat.bg}`, boxShadow: `0 6px 0 ${cat.color}33, 0 14px 24px -12px ${cat.color}66, inset 0 1px 0 rgba(255,255,255,0.9)` }}
+        className="press group relative flex aspect-[3/4] flex-col justify-end sm:aspect-[4/5] overflow-hidden rounded-[28px] p-2.5 ring-1 ring-black/5 transition-transform hover:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        style={{ background: cat.bg, boxShadow: `0 6px 0 ${cat.color}33, 0 14px 24px -12px ${cat.color}66` }}
         aria-label={`${cat.name}, ${explored} of ${words.length} words explored`}>
-        <span className="pointer-events-none absolute -bottom-6 -right-6 h-20 w-20 rounded-full opacity-[0.12]" style={{ background: cat.color }} aria-hidden />
-        <div className="relative flex items-start justify-between">
-          <span className="grid h-16 w-16 place-items-center rounded-[22px] bg-white/70 shadow-[inset_0_1px_0_#fff,0_4px_10px_-4px_rgba(60,30,90,0.25)] sm:h-20 sm:w-20" aria-hidden>
-            <span className="emoji-3d text-[2.6rem] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 sm:text-5xl">{cat.emoji}</span>
-          </span>
-          {explored === words.length && <span className="pop-in text-2xl" title="Completed" aria-hidden>🏆</span>}
-        </div>
-        <p className="relative mt-2.5 font-display text-lg font-bold leading-tight sm:text-xl" style={{ color: cat.color }}>{cat.name}</p>
-        <p className="relative text-sm text-[#6B5F86]">{cat.blurb}</p>
-        <ProgressBar className="relative mt-3 !h-2.5" value={explored / words.length} color={cat.color} />
+        <img src={`/cards/categories/${cat.id}.webp`} alt="" aria-hidden loading="lazy" decoding="async"
+          className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        {explored === words.length && <span className="pop-in absolute right-3 top-3 text-2xl" title="Completed" aria-hidden>🏆</span>}
+        <span className="relative -mx-1.5 -mb-1.5 flex flex-col gap-0.5 rounded-[20px] bg-white/92 p-2.5 sm:p-3 shadow-[0_6px_18px_-8px_rgba(43,31,74,0.45)] ring-1 ring-white/70 backdrop-blur-md">
+          <span className="font-display text-base font-bold leading-tight sm:text-xl" style={{ color: cat.color }}>{cat.name}</span>
+          <span className="line-clamp-2 text-xs leading-snug text-[#6B5F86] sm:text-sm">{cat.blurb}</span>
+          <ProgressBar className="mt-1.5 !h-2.5" value={explored / words.length} color={cat.color} />
+        </span>
       </Link>
     </motion.div>
   )
