@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node tools/check.mjs"
+    "test": "node tools/check.mjs",
+    "activities": "node tools/activities.mjs"
   },
   "dependencies": {
     "framer-motion": "^14.14.0",

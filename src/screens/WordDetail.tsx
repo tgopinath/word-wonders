@@ -9,7 +9,9 @@ import { categoryById } from '../data/categories'
 import { wordById, wordsInCategory } from '../data/vocabulary'
 import { useSpeech } from '../hooks/useSpeech'
 import { sfx } from '../services/sfx'
-import { speakTamil, tamilVoice } from '../services/audio'
+import { onVoicesChanged, spanishVoice, speakSpanish, speakTamil, tamilVoice } from '../services/audio'
+import { secondLanguageOf } from '../services/progress'
+import { LanguageSwitch } from '../components/LanguageSwitch'
 import { useProgress } from '../state/ProgressProvider'
 import type { Category, VocabItem } from '../types'
 
@@ -112,7 +114,7 @@ function WordView({ item, cat }: { item: VocabItem; cat: Category }) {
               <motion.div key="shown" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
                 <Card className="p-6">
                   <WordLetters word={item.word} color={cat.color} active={speakingWord} />
-                  {state.settings.tamil && <TamilName item={item} color={cat.color} />}
+                  {secondLanguageOf(state.settings) !== 'off' && <SecondName key={secondLanguageOf(state.settings)} item={item} color={cat.color} lang={secondLanguageOf(state.settings) as 'ta' | 'es'} />}
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <motion.button type="button" onClick={() => { void sayWord() }} whileTap={{ scale: 0.9 }}
                       className="gloss grid h-20 w-20 place-items-center rounded-full text-4xl text-white focus-visible:outline-4 focus-visible:outline-sky-400"
@@ -351,25 +353,32 @@ function QuickCheck({ item, cat }: { item: VocabItem; cat: Category }) {
   )
 }
 
-/** Tamil name under the English word (second-language mode). Words without a certain translation show a note. */
-function TamilName({ item, color }: { item: VocabItem; color: string }) {
-  const ta = item.translations?.ta?.word
-  const [hasVoice, setHasVoice] = useState(() => !!tamilVoice())
-  useEffect(() => {
-    if (hasVoice || typeof speechSynthesis === 'undefined') return
-    const on = () => setHasVoice(!!tamilVoice())
-    speechSynthesis.addEventListener?.('voiceschanged', on)
-    return () => speechSynthesis.removeEventListener?.('voiceschanged', on)
-  }, [hasVoice])
-  if (!ta) return <p className="mt-2 text-sm font-semibold text-[#9A8FB3]">தமிழ்: no Tamil name for this word yet</p>
+const LANG = {
+  ta: { label: 'தமிழ்', name: 'Tamil', voice: tamilVoice, say: (t: string) => speakTamil(t) },
+  es: { label: 'Español', name: 'Spanish', voice: spanishVoice, say: (t: string) => { void speakSpanish(t) } },
+}
+
+/** Second-language name under the English word (Tamil or Spanish), with a switch. Words without a certain Tamil name show a note. */
+function SecondName({ item, color, lang }: { item: VocabItem; color: string; lang: 'ta' | 'es' }) {
+  const L = LANG[lang]
+  const text = item.translations?.[lang]?.word
+  const [hasVoice, setHasVoice] = useState(() => !!L.voice())
+  useEffect(() => onVoicesChanged(() => setHasVoice(!!L.voice())), [L])
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl px-4 py-2" style={{ background: `${color}14` }}>
-      <span className="text-sm font-bold uppercase tracking-wide text-[#9A8FB3]">தமிழ்</span>
-      <span lang="ta" className="text-3xl font-bold" style={{ color }}>{ta}</span>
-      {hasVoice && (
-        <button type="button" onClick={() => { sfx.tap(); speakTamil(ta) }} aria-label={`Hear ${item.word} in Tamil`}
-          className="press grid h-12 w-12 place-items-center rounded-full bg-white text-2xl shadow-[0_3px_0_#E3DCF0] focus-visible:outline-4 focus-visible:outline-sky-400">🔊</button>
-      )}
+    <div className="mt-3 space-y-2">
+      {!text
+        ? <p className="text-sm font-semibold text-[#9A8FB3]">{L.label}: no {L.name} name for this word yet</p>
+        : (
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl px-4 py-2" style={{ background: `${color}14` }}>
+            <span className="text-sm font-bold uppercase tracking-wide text-[#9A8FB3]">{L.label}</span>
+            <span lang={lang} className="text-3xl font-bold" style={{ color }}>{text}</span>
+            {hasVoice && (
+              <button type="button" onClick={() => { sfx.tap(); L.say(text) }} aria-label={`Hear ${item.word} in ${L.name}`}
+                className="press grid h-12 w-12 place-items-center rounded-full bg-white text-2xl shadow-[0_3px_0_#E3DCF0] focus-visible:outline-4 focus-visible:outline-sky-400">🔊</button>
+            )}
+          </div>
+        )}
+      <LanguageSwitch compact />
     </div>
   )
 }

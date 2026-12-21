@@ -1,5 +1,6 @@
 import type { Lesson, VocabItem } from '../types'
 import { CATEGORIES, categoryById } from './categories'
+import { SPANISH } from './spanish'
 import { TAMIL } from './tamil'
 import { ALPHABET, WORDS } from './words'
 
@@ -32,6 +33,7 @@ function build(): VocabItem[] {
           scene: [letter, '➡️', emoji],
           level: 1,
           related: [],
+          translations: { es: { word: SPANISH[`alphabets-${letter.toLowerCase()}`] } },
         })
       })
       continue
@@ -54,7 +56,7 @@ function build(): VocabItem[] {
         scene: (scene ?? `${emoji}`).split(' '),
         level: cat.level,
         related: [],
-        translations: TAMIL[id] ? { ta: { word: TAMIL[id] } } : undefined,
+        translations: { es: { word: SPANISH[id] }, ...(TAMIL[id] ? { ta: { word: TAMIL[id] } } : {}) },
       })
     })
   }

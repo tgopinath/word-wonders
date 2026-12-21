@@ -3,17 +3,16 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Confetti } from '../components/Celebration'
 import { BackLink, Button, Card, ProgressBar } from '../components/ui'
-import { categoryById } from '../data/categories'
 import { useSpeech } from '../hooks/useSpeech'
 import { sfx } from '../services/sfx'
 import { useProgress } from '../state/ProgressProvider'
 import { GAMES } from '../data/games'
-import { setLabel, type WordGameId } from './wordGames'
+import { setCategory, setLabel, type WordGameId } from './wordGames'
 
 /** Colours and labels for a game on a word set. */
 export function useGameLook(game: WordGameId, set: string) {
   const info = GAMES.find((g) => g.id === game)!
-  const cat = set === 'mix' ? undefined : categoryById(set)
+  const cat = setCategory(set)
   return {
     info,
     title: setLabel(set),

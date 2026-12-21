@@ -50,14 +50,14 @@ async function playChoice(game, set) {
   await clickText('Start')
   for (let round = 0; round < 6; round++) {
     await waitFor(async () => (await js(`document.querySelectorAll('main [aria-label^="Option"], main button[aria-label]').length`)) > 0)
-    const n = await js(`(() => { const opts = ${game === 'picture'
+    const n = await js(`(() => { const opts = ${game.endsWith('picture')
       ? `[...document.querySelectorAll('main button')].filter((b) => !b.getAttribute('aria-label') && b.innerText.trim() && !/Quit|Next|See results/.test(b.innerText))`
       : `[...document.querySelectorAll('main .grid button[aria-label]')]`}; window.__opts = opts; return opts.length })()`)
     let solved = false
     for (let k = 0; k < n && !solved; k++) {
       await js(`window.__opts[${k}].click()`)
       await sleep(250)
-      solved = (await text()).includes('Yes!')
+      solved = /Yes!|¡Sí!/.test(await text())
     }
     if (!solved) return ok(false, `${game}/${set}: round ${round + 1} solvable`)
     await clickText(round === 5 ? 'See results' : 'Next')
@@ -65,7 +65,11 @@ async function playChoice(game, set) {
   }
   ok(await waitFor(finished), `${game}/${set}: played 6 rounds to results`)
 }
-for (const [g, s] of [['listen', 'fruits'], ['picture', 'animals'], ['shadow', 'vehicles'], ['odd', 'mix'], ['listen', 'alphabets']]) await playChoice(g, s)
+for (const [g, s] of [['listen', 'fruits'], ['picture', 'animals'], ['shadow', 'vehicles'], ['odd', 'mix'], ['listen', 'alphabets'],
+  ['es-listen', 'fruits'], ['es-picture', 'animals'], ['picture', 'fruits-L2'], ['listen', 'letter-b'], ['odd', 'animals-L1']]) await playChoice(g, s)
+await go('/play/es-picture/fruits'); ok((await text()).includes('Spanish Picture Quiz'), 'Spanish game intro opens')
+await clickText('Start'); await sleep(500)
+ok(/\b(el|la|los|las) [a-záéíóúñ]+/.test(await text()), 'Spanish picture quiz shows Spanish names')
 
 // Spell: try tiles until each slot fills.
 await go('/play/spell/animals')
@@ -145,6 +149,12 @@ await send('Page.reload'); await sleep(1500)
 await go('/word/fruits-mango')
 await js(`document.querySelector('main button[aria-label^="Tap the"]').click()`); await sleep(800)
 ok((await text()).includes('மாம்பழம்'), 'Tamil name shown in Tamil mode')
+
+// Spanish via the language switch on the word page.
+ok(await js(`(() => { const b = document.querySelector('[role="radio"][aria-label="Spanish"]'); if (!b) return false; b.click(); return true })()`), 'language switch has Spanish')
+await sleep(400)
+ok((await text()).includes('el mango'), 'Spanish name shown after switching to Spanish')
+ok(await js(`JSON.parse(localStorage.getItem('wordwonders:v1')).settings.secondLanguage === 'es'`), 'Spanish choice saved')
 
 // Badges and progress persisted.
 const prog = await js(`(() => { const s = JSON.parse(localStorage.getItem('wordwonders:v1')); const p = s.progress[s.activeProfileId]; return { games: Object.keys(p.games || {}), stories: Object.keys(p.stories || {}), songs: Object.keys(p.songs || {}), badges: Object.keys(p.badges) } })()`)

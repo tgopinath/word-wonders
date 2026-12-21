@@ -5,8 +5,8 @@ export type AnimType =
 
 export type Level = 1 | 2 | 3
 
-/** Optional translations, kept for future Tamil / Hindi support. Not required. */
-export type Translations = Partial<Record<'ta' | 'hi', { word: string; sentence?: string }>>
+/** Second-language names: Tamil (ta) for some words, Spanish (es) for every word. Hindi kept for later. */
+export type Translations = Partial<Record<'ta' | 'es' | 'hi', { word: string; sentence?: string }>>
 
 export interface VocabItem {
   id: string

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Button, Card } from '../components/ui'
 import { categoryById } from '../data/categories'
+import { LanguageSwitch } from '../components/LanguageSwitch'
 import { VOCABULARY, wordById } from '../data/vocabulary'
 import { statusOf, today, type Profile } from '../services/progress'
 import { useProgress } from '../state/ProgressProvider'
@@ -86,7 +87,10 @@ function Dashboard() {
           <h2 className="font-display text-xl font-bold text-[#2B1F4A]">Learning preferences</h2>
           <Toggle label="Sound effects" checked={s.soundEffects} onChange={(v) => updateSettings({ soundEffects: v })} />
           <Toggle label="Slow pronunciation by default" checked={s.slowSpeech} onChange={(v) => updateSettings({ slowSpeech: v })} />
-          <Toggle label="Show Tamil names (தமிழ்)" checked={!!s.tamil} onChange={(v) => updateSettings({ tamil: v })} />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="font-semibold text-[#3B2F55]">Second language <span className="block text-sm font-normal text-[#9A8FB3]">Tamil (தமிழ்) or Spanish (Español) names under English words</span></span>
+            <LanguageSwitch />
+          </div>
           <label className="flex items-center justify-between gap-3">
             <span className="font-semibold text-[#3B2F55]">Daily learning limit</span>
             <select value={s.dailyLimitMin} onChange={(e) => updateSettings({ dailyLimitMin: Number(e.target.value) })}

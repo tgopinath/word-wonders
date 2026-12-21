@@ -51,9 +51,15 @@ export interface Settings {
   slowSpeech: boolean
   dailyLimitMin: number // 0 = no limit
   parentPin: string // optional 4-digit; empty = math gate
-  /** Show Tamil names next to English words. Optional: older saves lack it. */
+  /** Show Tamil names next to English words. Optional: older saves lack it. Kept in step with secondLanguage. */
   tamil?: boolean
+  /** Second language shown under English words. Optional: older saves only have `tamil`. */
+  secondLanguage?: SecondLanguage
 }
+
+export type SecondLanguage = 'off' | 'ta' | 'es'
+/** The second language in use, reading older saves that only stored the Tamil switch. */
+export const secondLanguageOf = (s: Settings): SecondLanguage => s.secondLanguage ?? (s.tamil ? 'ta' : 'off')
 
 export interface AppState {
   version: 1
