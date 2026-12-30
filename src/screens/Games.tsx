@@ -2,13 +2,15 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, Card } from '../components/ui'
 import { CATEGORIES, categoryById } from '../data/categories'
+import { EPISODES } from '../data/episodes'
 import { GAMES } from '../data/games'
+import { EpisodeThumb } from './Watch'
 import { lessonsForCategory } from '../data/vocabulary'
 import { sfx } from '../services/sfx'
 import { useProgress } from '../state/ProgressProvider'
 import { familyOf, setsFor, WORD_GAMES, type SetKind, type WordGameId } from '../games/wordGames'
 
-const SECTIONS = [['mode', 'Learning modes'], ['mini', 'Mini-games'], ['spanish', 'Spanish practice · Español'], ['read', 'Read and sing']] as const
+const SECTIONS = [['mode', 'Learning modes'], ['mini', 'Mini-games'], ['spanish', 'Spanish practice · Español'], ['read', 'Read, sing and watch']] as const
 const SET_GROUPS: [SetKind, string][] = [['category', 'Categories'], ['group', 'Big groups'], ['lesson', 'Lessons'], ['level', 'Levels'], ['letter', 'Starts with a letter']]
 
 export function Games() {
@@ -30,8 +32,10 @@ export function Games() {
                 onClick={() => { sfx.pop(); if (g.path?.startsWith('/games?play=')) setParams({ play: g.id }); else if (g.path) nav(g.path) }}
                 className={`group relative flex flex-col overflow-hidden rounded-[26px] bg-white text-left ring-1 ring-black/5 transition-transform enabled:hover:-translate-y-1 disabled:cursor-not-allowed focus-visible:outline-4 focus-visible:outline-sky-400 ${g.ready ? 'press shadow-[0_6px_0_rgba(43,31,74,0.08),0_14px_24px_-12px_rgba(43,31,74,0.35)]' : 'shadow-[0_4px_0_rgba(43,31,74,0.04)]'}`}>
                 <span className="relative block aspect-[3/4] overflow-hidden" style={{ background: g.bg }}>
-                  <img src={`/cards/games/${g.id}.webp`} alt="" aria-hidden loading="lazy" decoding="async"
-                    className={`absolute inset-0 h-full w-full object-cover object-[50%_62%] transition duration-500 group-hover:scale-105 ${g.ready ? '' : 'opacity-60 grayscale'}`} />
+                  {g.id === 'watch'
+                    ? <span className="absolute inset-0 transition duration-500 group-hover:scale-105"><EpisodeThumb ep={EPISODES[2]} showTime={false} tall /></span>
+                    : <img src={`/cards/games/${g.id}.webp`} alt="" aria-hidden loading="lazy" decoding="async"
+                    className={`absolute inset-0 h-full w-full object-cover object-[50%_62%] transition duration-500 group-hover:scale-105 ${g.ready ? '' : 'opacity-60 grayscale'}`} />}
                 </span>
                 <span className="flex flex-1 flex-col gap-0.5 p-2.5 sm:p-3">
                   <span className="flex items-center gap-1">

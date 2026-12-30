@@ -44,6 +44,10 @@ export interface ChildProgress {
   stories?: Record<string, number>
   /** Song id -> times sung to the end */
   songs?: Record<string, number>
+  /** Watch episode id -> times watched to the end */
+  episodes?: Record<string, number>
+  /** Seconds of Watch episodes played per day (for the parent's watching limit) */
+  watchSecondsByDay?: Record<string, number>
 }
 
 export interface Settings {
@@ -55,6 +59,12 @@ export interface Settings {
   tamil?: boolean
   /** Second language shown under English words. Optional: older saves only have `tamil`. */
   secondLanguage?: SecondLanguage
+  /** Daily minutes of Watch episodes; 0 or missing = no limit. */
+  watchLimitMin?: number
+  /** Start the next episode after one ends (default on). */
+  watchAutoplay?: boolean
+  /** Captions on episodes (default on). */
+  watchCaptions?: boolean
 }
 
 export type SecondLanguage = 'off' | 'ta' | 'es'

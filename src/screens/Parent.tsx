@@ -98,6 +98,15 @@ function Dashboard() {
               {[0, 10, 15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m === 0 ? 'No limit' : `${m} minutes`}</option>)}
             </select>
           </label>
+          <label className="flex items-center justify-between gap-3">
+            <span className="font-semibold text-[#3B2F55]">Daily watching limit <span className="block text-sm font-normal text-[#9A8FB3]">Cartoon episodes · {Math.round((progress.watchSecondsByDay?.[today()] ?? 0) / 60)} min watched today</span></span>
+            <select value={s.watchLimitMin ?? 0} onChange={(e) => updateSettings({ watchLimitMin: Number(e.target.value) })} aria-label="Daily watching limit"
+              className="min-h-12 rounded-xl bg-[#F6F2FF] px-3 font-semibold focus-visible:outline-4 focus-visible:outline-sky-400">
+              {[0, 5, 10, 15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m === 0 ? 'No limit' : `${m} minutes`}</option>)}
+            </select>
+          </label>
+          <Toggle label="Play the next episode automatically" checked={s.watchAutoplay ?? true} onChange={(v) => updateSettings({ watchAutoplay: v })} />
+          <Toggle label="Captions on episodes" checked={s.watchCaptions ?? true} onChange={(v) => updateSettings({ watchCaptions: v })} />
           <div className="border-t border-[#F0EBF8] pt-4">
             {!confirmReset
               ? <Button size="sm" tone="white" onClick={() => setConfirmReset(true)}>Reset {profile.name}’s progress…</Button>

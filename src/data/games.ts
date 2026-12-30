@@ -40,5 +40,6 @@ export const GAMES: GameInfo[] = [
   { id: 'es-read', name: 'Lee · Read in Spanish', emoji: '📖', bg: '#FFF1D6', kind: 'way', parent: 'es-listen', description: 'Read a Spanish word and tap its picture.', ready: true, path: '/games?play=es-read' },
   { id: 'es-shadow', name: 'Sombras · Spanish Shadows', emoji: '👤', bg: '#FFE6DA', kind: 'way', parent: 'es-picture', description: 'Name the shadow in Spanish.', ready: true, path: '/games?play=es-shadow' },
   { id: 'stories', name: 'Storybooks', emoji: '📚', bg: '#FFF0D4', kind: 'read', description: 'Read-aloud picture stories.', ready: true, path: '/stories' },
+  { id: 'watch', name: 'Watch Cartoons', emoji: '📺', bg: '#E2E6FF', kind: 'read', description: 'Short cartoon episodes that say and spell the words.', ready: true, path: '/watch' },
   { id: 'songs', name: 'Sing-along Songs', emoji: '🎵', bg: '#DBF1FC', kind: 'read', description: 'Rhymes with music and moving pictures.', ready: true, path: '/songs' },
 ]

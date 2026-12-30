@@ -27,6 +27,11 @@ interface Ctx {
   /** Read a storybook / sing a song to the end; returns true (and +3 stars) the first time. */
   finishStory(id: string): boolean
   finishSong(id: string): boolean
+  /** Watch an episode to the end; returns true (and +3 stars) the first time. */
+  finishEpisode(id: string): boolean
+  /** Count seconds of episode watching towards today's watching limit. */
+  addWatchSeconds(n: number): void
+  watchSecondsToday: number
   updateSettings(s: Partial<Settings>): void
   updateProfile(id: string, p: Partial<Profile>): void
   addProfile(p: Omit<Profile, 'id' | 'createdAt'>): void
@@ -96,6 +101,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Ctx>(() => ({
     state, profile, progress, newBadges,
     secondsToday: progress.secondsByDay[today()] ?? 0,
+    watchSecondsToday: progress.watchSecondsByDay?.[today()] ?? 0,
     ackBadges: () => setNewBadges([]),
     markExplored: (id, categoryId) => update((p0) => {
       const p = bumpStreak(p0)
@@ -173,6 +179,15 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       update((p) => ({ ...bumpStreak(p), stars: p.stars + (first ? 3 : 0), songs: { ...p.songs, [id]: (p.songs?.[id] ?? 0) + 1 } }))
       return first
     },
+    finishEpisode: (id) => {
+      const first = !stateRef.current.progress[stateRef.current.activeProfileId]?.episodes?.[id]
+      update((p) => ({ ...bumpStreak(p), stars: p.stars + (first ? 3 : 0), episodes: { ...p.episodes, [id]: (p.episodes?.[id] ?? 0) + 1 } }))
+      return first
+    },
+    addWatchSeconds: (n) => update((p) => {
+      const d = today()
+      return { ...p, watchSecondsByDay: { ...p.watchSecondsByDay, [d]: (p.watchSecondsByDay?.[d] ?? 0) + n } }
+    }),
     updateSettings: (s) => setState((st) => ({ ...st, settings: { ...st.settings, ...s } })),
     updateProfile: (id, patch) => setState((st) => ({
       ...st, profiles: st.profiles.map((p) => (p.id === id ? { ...p, ...patch } : p)),

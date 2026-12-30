@@ -16,6 +16,7 @@ import { MyLearning } from './screens/MyLearning'
 import { Parent } from './screens/Parent'
 import { SongPlayer, Songs } from './screens/Songs'
 import { StoryReader, Stories } from './screens/Stories'
+import { Watch, WatchEpisode } from './screens/Watch'
 import { WordDetail } from './screens/WordDetail'
 import { ProgressProvider, useProgress } from './state/ProgressProvider'
 
@@ -45,6 +46,8 @@ function Shell() {
               <Route path="/stories/:storyId" element={<StoryReader />} />
               <Route path="/songs" element={<Songs />} />
               <Route path="/songs/:songId" element={<SongPlayer />} />
+              <Route path="/watch" element={<Watch />} />
+              <Route path="/watch/:episodeId" element={<WatchEpisode />} />
               <Route path="/games" element={<Games />} />
               <Route path="/learning" element={<MyLearning />} />
               <Route path="/favorites" element={<Favorites />} />

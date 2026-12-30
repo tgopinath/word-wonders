@@ -146,6 +146,18 @@ await clickText('Music only')
 ok(await waitFor(async () => !!(await js(`[...document.querySelectorAll('button')].some((b) => b.innerText.includes('Stop'))`)), 3000), 'song started')
 ok(await waitFor(async () => /new song|Lovely singing/.test(await text()), 60000), 'song played to the end')
 
+// Watch: open an episode, play it, jump near the end and let it finish (marked watched).
+await go('/watch')
+ok((await text()).includes('Mia’s Fruit Basket'), 'Watch lists the episodes')
+await go('/watch/fruits')
+await js(`[...document.querySelectorAll('button[aria-label="Play"]')].at(-1).click()`)
+const seekTo = (t) => js(`(() => { const r = document.querySelector('input[aria-label="Seek"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(r, String(${t})); r.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+await sleep(1500)
+ok(Number(await js(`document.querySelector('input[aria-label="Seek"]').value`)) > 0.5, 'episode clock runs')
+await seekTo(`r.max - 0.5`)
+ok(await waitFor(hasText('+3 stars'), 8000), 'episode watched to the end')
+await js(`[...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Stay')?.click()`)
+
 // Tamil mode.
 await js(`(() => { const s = JSON.parse(localStorage.getItem('wordwonders:v1')); s.settings.tamil = true; localStorage.setItem('wordwonders:v1', JSON.stringify(s)) })()`)
 await send('Page.reload'); await sleep(1500)
@@ -160,8 +172,8 @@ ok((await text()).includes('el mango'), 'Spanish name shown after switching to S
 ok(await js(`JSON.parse(localStorage.getItem('wordwonders:v1')).settings.secondLanguage === 'es'`), 'Spanish choice saved')
 
 // Badges and progress persisted.
-const prog = await js(`(() => { const s = JSON.parse(localStorage.getItem('wordwonders:v1')); const p = s.progress[s.activeProfileId]; return { games: Object.keys(p.games || {}), stories: Object.keys(p.stories || {}), songs: Object.keys(p.songs || {}), badges: Object.keys(p.badges) } })()`)
-ok(prog.games.length >= 7 && prog.stories.length === 1 && prog.songs.length === 1, `progress saved: ${JSON.stringify(prog)}`)
+const prog = await js(`(() => { const s = JSON.parse(localStorage.getItem('wordwonders:v1')); const p = s.progress[s.activeProfileId]; return { games: Object.keys(p.games || {}), stories: Object.keys(p.stories || {}), songs: Object.keys(p.songs || {}), episodes: Object.keys(p.episodes || {}), badges: Object.keys(p.badges) } })()`)
+ok(prog.games.length >= 7 && prog.stories.length === 1 && prog.songs.length === 1 && prog.episodes.length === 1, `progress saved: ${JSON.stringify(prog)}`)
 ok(prog.badges.includes('game-explorer'), 'Game Explorer badge earned')
 
 // Offline: service worker controls the page, then reload with the network off.
@@ -174,6 +186,8 @@ await send('Page.reload'); await sleep(2500)
 ok((await text()).includes('Hello'), 'app loads offline')
 await go('/stories/rainy-day')
 ok((await text()).includes('Rainy Day'), 'story opens offline')
+await go('/watch/sea')
+ok((await text()).includes('Dolly Dives Down'), 'episode opens offline')
 await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
 
 const real = errors.filter((e) => !/baniantree|ERR_INTERNET_DISCONNECTED|Failed to load resource|fonts\.g/.test(e))

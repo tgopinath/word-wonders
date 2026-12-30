@@ -1,6 +1,7 @@
 // Data and game-logic checks: node tools/check.mjs (npm test). Loads the TypeScript modules through Vite.
 import fs from 'node:fs'
 import { createServer } from 'vite'
+import { checkWatch } from './watch-check.mjs'
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
 const load = (p) => server.ssrLoadModule(p)
@@ -196,11 +197,12 @@ try {
   const acts = countActivities()
   ok(acts.total >= 2500, `at least 2,500 distinct activities (got ${acts.total})`)
   ok(acts.list.length === acts.total && new Set(acts.list).size === acts.total, 'every activity has its own address')
-  console.log(`Distinct activities: ${acts.total} (${acts.wordGames} game × word-set, ${acts.findLessons} Find the Object, ${acts.stories} stories, ${acts.songs} songs)`)
+  console.log(`Distinct activities: ${acts.total} (${acts.wordGames} game × word-set, ${acts.findLessons} Find the Object, ${acts.stories} stories, ${acts.songs} songs, ${acts.episodes} Watch episodes)`)
   console.log(`Word games checked: ${games.length} + ${Object.keys(G.COUNT_KINDS).length + 1} Count and Add games + Find the Object, ${sets} game/word-set combinations`)
   ok(GAMES.every((g) => g.ready), 'every listed game is playable')
   ok(CATEGORIES.length === 26, '26 categories')
   for (const c of CATEGORIES) ok(fs.existsSync(`public/cards/categories/${c.id}.webp`), `${c.id} has its photo card`)
+  await checkWatch(load, ok)
 } catch (e) {
   failures++
   console.error(e)
