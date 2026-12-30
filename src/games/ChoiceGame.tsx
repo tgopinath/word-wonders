@@ -8,27 +8,46 @@ import { sfx } from '../services/sfx'
 import { useProgress } from '../state/ProgressProvider'
 import type { VocabItem } from '../types'
 import { Feedback, GameIntro, GameResults, GameTopBar, SpeakButton, useGameLook } from './kit'
-import { choiceRounds, nameIn, oddRounds, poolFor, roundStars, type ChoiceRound, type WordGameId } from './wordGames'
+import { choiceRounds, isSpanishGame, nameIn, oddRounds, poolFor, roundStars, type ChoiceRound, type WordGameId } from './wordGames'
 
-type Variant = Extract<WordGameId, 'listen' | 'picture' | 'shadow' | 'odd'>
+/** How a round looks: what the prompt is and whether the options are pictures or names. */
+type Variant = 'listen' | 'read' | 'picture' | 'shadow' | 'shadow-name' | 'odd' | 'odd-words'
+export type ChoiceGameId = Extract<WordGameId, 'listen' | 'read' | 'picture' | 'shadow' | 'shadow-name' | 'odd' | 'odd-words' | 'es-listen' | 'es-picture' | 'es-read' | 'es-shadow'>
+const VARIANT: Record<ChoiceGameId, Variant> = {
+  listen: 'listen', read: 'read', picture: 'picture', shadow: 'shadow', 'shadow-name': 'shadow-name', odd: 'odd', 'odd-words': 'odd-words',
+  'es-listen': 'listen', 'es-picture': 'picture', 'es-read': 'read', 'es-shadow': 'shadow-name',
+}
+const TEXT_OPTIONS: Variant[] = ['picture', 'shadow-name', 'odd-words']
 
 const RULES: Record<Variant, [string, string][]> = {
   listen: [['👂', 'Listen to the word.'], ['👆', 'Tap the picture you heard.'], ['⭐', '2 stars on the first try.']],
   picture: [['🖼️', 'Look at the picture.'], ['🔤', 'Tap its name. Tap 🔊 to hear a name.'], ['⭐', '2 stars on the first try.']],
   shadow: [['👤', 'Look at the shadow.'], ['👆', 'Tap the thing that makes it.'], ['⭐', '2 stars on the first try.']],
   odd: [['👀', 'Look at all four.'], ['🤔', 'Three go together. Tap the one that does not belong.'], ['⭐', '2 stars on the first try.']],
+  read: [['📖', 'Read the word.'], ['👆', 'Tap its picture.'], ['⭐', '2 stars on the first try.']],
+  'shadow-name': [['👤', 'Look at the shadow.'], ['🔤', 'Tap the name of the thing that makes it.'], ['⭐', '2 stars on the first try.']],
+  'odd-words': [['📖', 'Read all four words.'], ['🤔', 'Three go together. Tap the one that does not belong.'], ['⭐', '2 stars on the first try.']],
 }
 
-const ES_RULES: Record<'listen' | 'picture', [string, string][]> = {
+const ES_RULES: Partial<Record<Variant, [string, string][]>> = {
   listen: [['👂', 'Listen to the Spanish word (and read it).'], ['👆', 'Tap the picture it names.'], ['⭐', '2 stars on the first try.']],
   picture: [['🖼️', 'Look at the picture.'], ['🇪🇸', 'Tap its Spanish name. Tap 🔊 to hear it.'], ['⭐', '2 stars on the first try.']],
+  read: [['📖', 'Read the Spanish word.'], ['👆', 'Tap the picture it names.'], ['⭐', '2 stars on the first try.']],
+  'shadow-name': [['👤', 'Look at the shadow.'], ['🇪🇸', 'Tap its Spanish name.'], ['⭐', '2 stars on the first try.']],
 }
 
-const build = (g: WordGameId, set: string): ChoiceRound[] => (g === 'odd' ? oddRounds(set) : choiceRounds(g, poolFor(g, set)))
+const build = (g: WordGameId, set: string): ChoiceRound[] => (g === 'odd' || g === 'odd-words' ? oddRounds(set) : choiceRounds(g, poolFor(g, set)))
 
-/** Listen and Identify, Picture Quiz, Shadow Matching and Odd One Out share this engine; `spanish` plays Listen / Picture with the Spanish names. */
-export function ChoiceGame({ variant, set, spanish = false }: { variant: Variant; set: string; spanish?: boolean }) {
-  const game: WordGameId = spanish ? (variant === 'listen' ? 'es-listen' : 'es-picture') : variant
+/**
+ * Listen and Identify, Read and Find, Picture Quiz, Shadow Matching, Shadow Names, Odd One Out and Odd Word Out
+ * share this engine; the Spanish games (es-*) play them with the Spanish names.
+ */
+export function ChoiceGame({ game, set }: { game: ChoiceGameId; set: string }) {
+  const variant = VARIANT[game]
+  const spanish = isSpanishGame(game)
+  const textOptions = TEXT_OPTIONS.includes(variant)
+  const isOdd = variant === 'odd' || variant === 'odd-words'
+  const isShadow = variant === 'shadow' || variant === 'shadow-name'
   const { answer } = useProgress()
   const { speak: speakEn } = useSpeech()
   const { color } = useGameLook(game, set)
@@ -49,9 +68,10 @@ export function ChoiceGame({ variant, set, spanish = false }: { variant: Variant
 
   const prompt = (r: ChoiceRound) =>
     variant === 'listen' ? r.target.word
-      : variant === 'picture' ? (spanish ? 'What is this in Spanish?' : 'What is this called?')
-        : variant === 'shadow' ? 'Whose shadow is this?'
-          : 'Which one does not belong?'
+      : variant === 'read' ? (spanish ? 'Read the Spanish word.' : 'Read the word.')
+        : variant === 'picture' ? (spanish ? 'What is this in Spanish?' : 'What is this called?')
+          : isShadow ? 'Whose shadow is this?'
+            : 'Which one does not belong?'
 
   useEffect(() => {
     if (phase !== 'play' || !round) return
@@ -60,7 +80,7 @@ export function ChoiceGame({ variant, set, spanish = false }: { variant: Variant
   }, [phase, i]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (phase === 'intro') {
-    return <GameIntro game={game} set={set} rules={spanish ? ES_RULES[variant as 'listen' | 'picture'] : RULES[variant]} count={`${rounds.length} rounds`} onStart={() => setPhase('play')} />
+    return <GameIntro game={game} set={set} rules={(spanish ? ES_RULES[variant] : undefined) ?? RULES[variant]} count={`${rounds.length} rounds`} onStart={() => setPhase('play')} />
   }
   if (phase === 'results' || !round) {
     const stars = scores.reduce((a, b) => a + b, 0)
@@ -70,9 +90,9 @@ export function ChoiceGame({ variant, set, spanish = false }: { variant: Variant
 
   const success = spanish
     ? `¡Sí! ${name(target)} = ${target.word}`
-    : variant === 'odd'
+    : isOdd
       ? `Yes! ${target.word} is from ${round.otherCat?.name}. The others are ${round.mainCat?.name}.`
-      : variant === 'listen' ? `Yes! That is the ${target.word}.` : `Yes! It is the ${target.word}.`
+      : variant === 'listen' || variant === 'read' ? `Yes! That is the ${target.word}.` : `Yes! It is the ${target.word}.`
 
   const pick = (w: VocabItem) => {
     if (solved) return
@@ -90,7 +110,7 @@ export function ChoiceGame({ variant, set, spanish = false }: { variant: Variant
       if (wrongs.length === 0) answer(target.id, false)
       setWrongs((ws) => [...ws, w.id])
       if (spanish) void sayName(w).then(() => speak(`That means ${w.word}. Try again!`))
-      else void speak(variant === 'odd' ? `${w.word} belongs with the others. Try again!` : `That is the ${w.word}. Try again!`)
+      else void speak(isOdd ? `${w.word} belongs with the others. Try again!` : `That is the ${w.word}. Try again!`)
     }
   }
   const next = () => {
@@ -99,7 +119,7 @@ export function ChoiceGame({ variant, set, spanish = false }: { variant: Variant
   }
 
   const hint = wrongs.length
-    ? variant === 'odd' ? `Look for the one that is not from ${round.mainCat?.name}.` : spanish && variant === 'picture' ? `Hint: in English it is "${target.word}".` : `Hint: ${target.hint}`
+    ? isOdd ? `Look for the one that is not from ${round.mainCat?.name}.` : spanish && textOptions ? `Hint: in English it is "${target.word}".` : `Hint: ${target.hint}`
     : ''
 
   return (
@@ -121,13 +141,20 @@ export function ChoiceGame({ variant, set, spanish = false }: { variant: Variant
             {spanish && !esVoice && <p className="text-sm font-semibold text-[#9A8FB3]">This device has no Spanish voice, so read the word.</p>}
           </>
         )}
-        {variant === 'odd' && <h1 className="font-display text-3xl font-bold text-[#2B1F4A] sm:text-4xl">Which one does <span style={{ color }}>not</span> belong?</h1>}
-        {(variant === 'picture' || variant === 'shadow') && (
+        {variant === 'read' && (
           <>
-            <h1 className="font-display text-3xl font-bold text-[#2B1F4A] sm:text-4xl">{variant === 'picture' ? (spanish ? '¿Qué es? Pick the Spanish name' : 'What is this called?') : 'Whose shadow is this?'}</h1>
-            <Card className="grid h-48 w-48 place-items-center sm:h-56 sm:w-56" style={{ background: variant === 'shadow' && !solved ? '#F4F1FA' : undefined }}>
-              <div style={variant === 'shadow' && !solved ? { filter: 'brightness(0) opacity(0.78)' } : undefined}>
-                <AnimatedObject item={target} size={150} playKey={solved ? 1 : 0} idle={!solved} label={variant === 'shadow' ? 'A shadow' : 'The picture'} />
+            <h1 className="font-display text-3xl font-bold text-[#2B1F4A] sm:text-4xl">{spanish ? '¡Lee! Which one is it?' : 'Read it! Which one is it?'}</h1>
+            <p lang={spanish ? 'es' : undefined} className="max-w-full break-words rounded-full bg-white px-6 py-2 font-display text-3xl font-bold shadow-[0_4px_0_#F1E7DA] sm:text-4xl" style={{ color }}>{name(target)}</p>
+            {solved && (!spanish || esVoice) && <SpeakButton color={color} label="Hear the word" onClick={() => void sayName(target)}>Hear it</SpeakButton>}
+          </>
+        )}
+        {isOdd && <h1 className="font-display text-3xl font-bold text-[#2B1F4A] sm:text-4xl">Which one does <span style={{ color }}>not</span> belong?</h1>}
+        {(variant === 'picture' || isShadow) && (
+          <>
+            <h1 className="font-display text-3xl font-bold text-[#2B1F4A] sm:text-4xl">{variant === 'picture' ? (spanish ? '¿Qué es? Pick the Spanish name' : 'What is this called?') : spanish ? '¿De quién es la sombra? Pick the Spanish name' : 'Whose shadow is this?'}</h1>
+            <Card className="grid h-48 w-48 place-items-center sm:h-56 sm:w-56" style={{ background: isShadow && !solved ? '#F4F1FA' : undefined }}>
+              <div style={isShadow && !solved ? { filter: 'brightness(0) opacity(0.78)' } : undefined}>
+                <AnimatedObject item={target} size={150} playKey={solved ? 1 : 0} idle={!solved} label={isShadow ? 'A shadow' : 'The picture'} />
               </div>
             </Card>
           </>
@@ -135,7 +162,7 @@ export function ChoiceGame({ variant, set, spanish = false }: { variant: Variant
       </div>
 
       {/* Options */}
-      {variant === 'picture' ? (
+      {textOptions ? (
         <div className="mx-auto grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
           {round.options.map((w) => {
             const isWrong = wrongs.includes(w.id)
@@ -145,7 +172,7 @@ export function ChoiceGame({ variant, set, spanish = false }: { variant: Variant
                 className={`flex items-center gap-2 rounded-[24px] border-4 p-2 ${isRight ? 'border-[#4CC26B] bg-[#F0FCF2]' : isWrong ? 'border-[#FFB4B2] bg-[#FFF4F3] opacity-60' : 'border-white bg-white'}`}
                 style={{ boxShadow: `0 6px 0 ${color}22` }}>
                 <button type="button" onClick={() => pick(w)} disabled={isWrong} lang={spanish ? 'es' : undefined}
-                  className="press min-h-16 flex-1 rounded-[18px] px-4 text-left font-display text-2xl font-bold text-[#2B1F4A] focus-visible:outline-4 focus-visible:outline-sky-400">
+                  className="press min-h-16 min-w-0 flex-1 break-words rounded-[18px] px-4 text-left font-display text-2xl font-bold text-[#2B1F4A] focus-visible:outline-4 focus-visible:outline-sky-400">
                   {name(w)}
                 </button>
                 {(!spanish || esVoice) && <button type="button" onClick={() => void sayName(w)} aria-label={`Hear ${name(w)}`}
@@ -159,14 +186,14 @@ export function ChoiceGame({ variant, set, spanish = false }: { variant: Variant
           {round.options.map((w) => {
             const isWrong = wrongs.includes(w.id)
             const isRight = solved && w.id === target.id
-            const showLabel = variant === 'odd' || isWrong || isRight
+            const showLabel = isOdd || isWrong || isRight
             return (
               <motion.div key={w.id}
                 animate={isWrong ? { x: [0, -12, 12, -8, 8, 0], opacity: 0.55 } : isRight ? { scale: [1, 1.08, 1] } : { opacity: solved && !isRight ? 0.4 : 1 }}
                 className={`relative grid place-items-center rounded-[32px] border-4 p-2 ${isRight ? 'border-[#4CC26B] bg-gradient-to-b from-[#F0FCF2] to-[#D9F5DF]' : isWrong ? 'border-[#FFB4B2] bg-[#FFF4F3]' : 'border-white bg-white'}`}
                 style={{ boxShadow: isRight ? '0 8px 0 #A7E3B4' : isWrong ? '0 8px 0 #FADAD9' : `0 8px 0 ${color}22, 0 16px 26px -14px ${color}80` }}>
                 <AnimatedObject item={w} size={110} playKey={isRight ? 1 : 0} idle={!solved} onTap={() => pick(w)}
-                  label={variant === 'odd' ? w.word : `Option${isWrong ? ' (not this one)' : ''}`} />
+                  label={isOdd ? w.word : `Option${isWrong ? ' (not this one)' : ''}`} />
                 {showLabel && <p className="pb-2 font-display text-lg font-bold" style={{ color: isRight ? '#2B8A3E' : isWrong ? '#9A8FB3' : '#2B1F4A' }}>{spanish ? `${name(w)} · ${w.word}` : w.word}</p>}
               </motion.div>
             )

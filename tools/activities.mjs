@@ -1,6 +1,6 @@
 // Counts the distinct activities in the app: node tools/activities.mjs (npm run activities).
 // One activity = a word game on one word set, a Find the Object lesson, a storybook or a song.
-// Fails (exit 1) when the total is not above 1,000.
+// Fails (exit 1) when the total is below 2,500.
 import { createServer } from 'vite'
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
@@ -17,7 +17,7 @@ try {
   console.log(`Storybooks                             ${String(a.stories).padStart(4)}`)
   console.log(`Sing-along songs                       ${String(a.songs).padStart(4)}`)
   console.log(`TOTAL distinct activities              ${String(a.total).padStart(4)}`)
-  if (a.total <= 1000) { console.error(`FAIL: ${a.total} activities, need more than 1,000`); process.exitCode = 1 }
+  if (a.total < 2500) { console.error(`FAIL: ${a.total} activities, need at least 2,500`); process.exitCode = 1 }
 } finally {
   await server.close()
 }

@@ -5,9 +5,16 @@ import { useSpeech } from '../hooks/useSpeech'
 import { sfx } from '../services/sfx'
 import { useProgress } from '../state/ProgressProvider'
 import { Feedback, GameIntro, GameResults, GameTopBar, useGameLook } from './kit'
-import { countRounds, NUMBER_WORDS, poolFor, roundStars, type CountRound } from './wordGames'
+import { COUNT_KINDS, countRounds, NUMBER_WORDS, poolFor, roundStars, type CountRound, type WordGameId } from './wordGames'
 
 const RULES: [string, string][] = [['👀', 'Look at the pictures.'], ['🧮', 'Count, add or take away.'], ['👆', 'Tap the right number.']]
+const KIND_RULES: Record<string, [string, string][]> = {
+  'count-only': [['👀', 'Look at the pictures.'], ['👆', 'Point at each one and count.'], ['🔢', 'Tap how many there are.']],
+  'count-add': [['👀', 'Look at the two groups.'], ['🧮', 'Put them together.'], ['🔢', 'Tap how many in all.']],
+  'count-take': [['👀', 'Look at the pictures.'], ['🧮', 'The crossed-out ones go away.'], ['🔢', 'Tap how many are left.']],
+  'count-more': [['👀', 'Look at the two groups.'], ['🔢', 'Count each group.'], ['👆', 'Tap the group that has more.']],
+}
+export type CountGameId = Extract<WordGameId, 'count' | 'count-only' | 'count-add' | 'count-take' | 'count-more'>
 const plural = (w: string, n: number) => (n === 1 ? w.toLowerCase() : /(s|sh|ch|x)$/i.test(w) ? `${w.toLowerCase()}es` : `${w.toLowerCase()}s`)
 
 function question(r: CountRound) {
@@ -33,11 +40,11 @@ function Group({ emoji, n, crossed = 0, size = 34 }: { emoji: string; n: number;
 }
 
 /** Count and Add: early maths with the app's own word pictures (counting, adding, taking away, comparing). */
-export function CountGame({ set }: { set: string }) {
+export function CountGame({ set, game = 'count' }: { set: string; game?: CountGameId }) {
   const { answer, profile } = useProgress()
   const { speak } = useSpeech()
-  const { color } = useGameLook('count', set)
-  const make = () => countRounds(poolFor('count', set), profile.ageGroup)
+  const { color } = useGameLook(game, set)
+  const make = () => countRounds(poolFor(game, set), profile.ageGroup, Math.random, undefined, COUNT_KINDS[game])
   const [phase, setPhase] = useState<'intro' | 'play' | 'results'>('intro')
   const [rounds, setRounds] = useState(make)
   const [i, setI] = useState(0)
@@ -48,9 +55,9 @@ export function CountGame({ set }: { set: string }) {
 
   useEffect(() => { if (phase === 'play' && r) void speak(question(r)) }, [phase, i]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (phase === 'intro') return <GameIntro game="count" set={set} rules={RULES} count={`${rounds.length} questions`} onStart={() => setPhase('play')} />
+  if (phase === 'intro') return <GameIntro game={game} set={set} rules={KIND_RULES[game] ?? RULES} count={`${rounds.length} questions`} onStart={() => setPhase('play')} />
   if (phase === 'results' || !r) {
-    return <GameResults game="count" set={set} stars={scores.reduce((a, b) => a + b, 0)} max={rounds.length * 2} correct={scores.filter((s) => s === 2).length} total={rounds.length}
+    return <GameResults game={game} set={set} stars={scores.reduce((a, b) => a + b, 0)} max={rounds.length * 2} correct={scores.filter((s) => s === 2).length} total={rounds.length}
       onReplay={() => { setRounds(make()); setI(0); setWrongs([]); setSolved(false); setScores([]); setPhase('play') }} />
   }
 
@@ -82,7 +89,7 @@ export function CountGame({ set }: { set: string }) {
 
   return (
     <div className="space-y-5">
-      <GameTopBar game="count" value={(i + (solved ? 1 : 0)) / rounds.length} color={color} stars={scores.reduce((a, b) => a + b, 0)} />
+      <GameTopBar game={game} value={(i + (solved ? 1 : 0)) / rounds.length} color={color} stars={scores.reduce((a, b) => a + b, 0)} />
       <h1 className="text-center font-display text-3xl font-bold text-[#2B1F4A] sm:text-4xl">{question(r)}</h1>
       <Card className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-4 p-5">
         {r.kind === 'more' ? (

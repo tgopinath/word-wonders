@@ -6,10 +6,10 @@ import { GAMES } from '../data/games'
 import { lessonsForCategory } from '../data/vocabulary'
 import { sfx } from '../services/sfx'
 import { useProgress } from '../state/ProgressProvider'
-import { setsFor, WORD_GAMES, type SetKind, type WordGameId } from '../games/wordGames'
+import { familyOf, setsFor, WORD_GAMES, type SetKind, type WordGameId } from '../games/wordGames'
 
 const SECTIONS = [['mode', 'Learning modes'], ['mini', 'Mini-games'], ['spanish', 'Spanish practice · Español'], ['read', 'Read and sing']] as const
-const SET_GROUPS: [SetKind, string][] = [['category', 'Categories'], ['lesson', 'Lessons (6 words each)'], ['level', 'Levels'], ['letter', 'Starts with a letter']]
+const SET_GROUPS: [SetKind, string][] = [['category', 'Categories'], ['group', 'Big groups'], ['lesson', 'Lessons'], ['level', 'Levels'], ['letter', 'Starts with a letter']]
 
 export function Games() {
   const nav = useNavigate()
@@ -99,8 +99,10 @@ function LessonPicker({ onClose }: { onClose: () => void }) {
 /** Choose the word set for a word game: a mix, a category, one lesson, a level, or words that start with a letter. */
 function SetPicker({ game, onClose }: { game: WordGameId; onClose: () => void }) {
   const nav = useNavigate()
+  const [, setParams] = useSearchParams()
   const { progress } = useProgress()
   const info = GAMES.find((g) => g.id === game)!
+  const family = familyOf(game)
   const best = (set: string) => progress.games?.[`${game}/${set}`]?.best
   const sets = setsFor(game).filter((x) => x.kind !== 'mix')
   return (
@@ -113,6 +115,24 @@ function SetPicker({ game, onClose }: { game: WordGameId; onClose: () => void })
           <h2 className="font-display text-2xl font-bold text-[#2B1F4A]">{info.emoji} {info.name}</h2>
           <Button size="sm" tone="white" onClick={onClose} aria-label="Close">✕</Button>
         </div>
+        {family.length > 1 && (
+          <section className="mb-4" aria-label="Ways to play">
+            <h3 className="mb-2 font-display text-lg font-bold text-[#2B1F4A]">Ways to play</h3>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Ways to play">
+              {family.map((id) => {
+                const g = GAMES.find((x) => x.id === id)!
+                const on = id === game
+                return (
+                  <button key={id} type="button" role="radio" aria-checked={on} onClick={() => { sfx.pop(); setParams({ play: id }, { replace: true }) }}
+                    className={`press inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full px-3.5 py-1.5 text-left font-display text-sm font-bold ring-2 focus-visible:outline-4 focus-visible:outline-sky-400 sm:text-base ${on ? 'bg-[#5B3CC4] text-white ring-[#5B3CC4]' : 'bg-white text-[#2B1F4A] ring-[#E3DCF0]'}`}>
+                    <span className="emoji-3d" aria-hidden>{g.emoji}</span><span className="min-w-0">{g.name}</span>
+                  </button>
+                )
+              })}
+            </div>
+            <p className="mt-2 text-sm text-[#6B5F86]">{info.description}</p>
+          </section>
+        )}
         <p className="mb-3 font-display font-semibold text-[#6B5F86]">Which words shall we play with?</p>
         <button type="button" onClick={() => nav(`/play/${game}/mix`)}
           className="press mb-4 flex min-h-20 w-full items-center gap-3 rounded-[20px] bg-gradient-to-br from-[#E9E0FF] to-[#FFE3F1] p-3 text-left ring-1 ring-black/[0.03] shadow-[0_3px_0_rgba(43,31,74,0.06)] focus-visible:outline-4 focus-visible:outline-sky-400">

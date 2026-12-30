@@ -25,7 +25,13 @@ export function buildRounds(pool: VocabItem[], distractors: VocabItem[], rand = 
   return targets.map((target) => {
     const others = shuffle(pool.filter((w) => w.id !== target.id), rand)
     const extra = shuffle(distractors.filter((w) => w.id !== target.id && !others.some((o) => o.id === w.id) && w.word !== target.word), rand)
-    const picks = [...others, ...extra].filter((w) => w.word !== target.word).slice(0, OPTIONS_PER_ROUND - 1)
+    // never two options with the same word or the same picture (Sad and Cry are both 😢)
+    const pic = (w: VocabItem) => w.emoji ?? w.glyph ?? w.word
+    const seen = new Set([target.word.toLowerCase(), pic(target)])
+    const picks = [...others, ...extra].filter((w) => {
+      if (seen.has(w.word.toLowerCase()) || seen.has(pic(w))) return false
+      seen.add(w.word.toLowerCase()); seen.add(pic(w)); return true
+    }).slice(0, OPTIONS_PER_ROUND - 1)
     return { target, options: shuffle([target, ...picks], rand) }
   })
 }

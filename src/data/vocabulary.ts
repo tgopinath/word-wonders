@@ -2,6 +2,7 @@ import type { Lesson, VocabItem } from '../types'
 import { CATEGORIES, categoryById } from './categories'
 import { SPANISH } from './spanish'
 import { TAMIL } from './tamil'
+import { MORE_WORDS } from './moreWords'
 import { ALPHABET, WORDS } from './words'
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
@@ -38,7 +39,7 @@ function build(): VocabItem[] {
       })
       continue
     }
-    const rows = WORDS[cat.id] ?? []
+    const rows = [...(WORDS[cat.id] ?? []), ...(MORE_WORDS[cat.id] ?? [])]
     rows.forEach(([word, emoji, animation, definition, sentence, hint, scene]) => {
       const id = `${cat.id}-${slug(word)}`
       out.push({
@@ -88,16 +89,20 @@ export function lessonsForCategory(catId: string): Lesson[] {
   const words = wordsInCategory(catId)
   const cat = categoryById(catId)
   const lessons: Lesson[] = []
-  for (let i = 0; i < words.length; i += LESSON_SIZE) {
-    const index = lessons.length
+  // Lessons of 6 words. A leftover of 4 or 5 words is its own lesson; a leftover of 1–3 joins the last lesson (7–9 words).
+  const starts: number[] = []
+  for (let i = 0; i < words.length; i += LESSON_SIZE) starts.push(i)
+  if (starts.length > 1 && words.length - starts[starts.length - 1] < 4) starts.pop()
+  starts.forEach((start, index) => {
+    const end = index + 1 < starts.length ? starts[index + 1] : words.length
     lessons.push({
       id: `${catId}-L${index + 1}`,
       categoryId: catId,
       index,
       title: `${cat?.name ?? ''} ${index + 1}`,
-      wordIds: words.slice(i, i + LESSON_SIZE).map((w) => w.id),
+      wordIds: words.slice(start, end).map((w) => w.id),
     })
-  }
+  })
   return lessons
 }
 

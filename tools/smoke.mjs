@@ -1,4 +1,4 @@
-// Headless-Chrome smoke test: plays every game, a story, a song, Tamil mode and offline mode.
+// Headless-Chrome smoke test: plays every game (and the new ways to play), a story, a song, Tamil mode and offline mode.
 // Usage: npm run build && npx vite preview --port 4317 & node tools/smoke.mjs  (BASE env to override)
 import fs from 'node:fs'
 import os from 'node:os'
@@ -50,7 +50,7 @@ async function playChoice(game, set) {
   await clickText('Start')
   for (let round = 0; round < 6; round++) {
     await waitFor(async () => (await js(`document.querySelectorAll('main [aria-label^="Option"], main button[aria-label]').length`)) > 0)
-    const n = await js(`(() => { const opts = ${game.endsWith('picture')
+    const n = await js(`(() => { const opts = ${['picture', 'es-picture', 'shadow-name', 'odd-words', 'es-shadow'].includes(game)
       ? `[...document.querySelectorAll('main button')].filter((b) => !b.getAttribute('aria-label') && b.innerText.trim() && !/Quit|Next|See results/.test(b.innerText))`
       : `[...document.querySelectorAll('main .grid button[aria-label]')]`}; window.__opts = opts; return opts.length })()`)
     let solved = false
@@ -66,7 +66,10 @@ async function playChoice(game, set) {
   ok(await waitFor(finished), `${game}/${set}: played 6 rounds to results`)
 }
 for (const [g, s] of [['listen', 'fruits'], ['picture', 'animals'], ['shadow', 'vehicles'], ['odd', 'mix'], ['listen', 'alphabets'],
-  ['es-listen', 'fruits'], ['es-picture', 'animals'], ['picture', 'fruits-L2'], ['listen', 'letter-b'], ['odd', 'animals-L1']]) await playChoice(g, s)
+  ['es-listen', 'fruits'], ['es-picture', 'animals'], ['picture', 'fruits-L2'], ['listen', 'letter-b'], ['odd', 'animals-L1'],
+  // ways to play
+  ['read', 'school'], ['first-letter', 'animals'], ['spell-missing', 'food'], ['shadow-name', 'group-living'], ['odd-words', 'level-2'],
+  ['es-read', 'fruits'], ['es-shadow', 'animals']]) await playChoice(g, s)
 await go('/play/es-picture/fruits'); ok((await text()).includes('Spanish Picture Quiz'), 'Spanish game intro opens')
 await clickText('Start'); await sleep(500)
 ok(/\b(el|la|los|las) [a-záéíóúñ]+/.test(await text()), 'Spanish picture quiz shows Spanish names')

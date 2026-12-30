@@ -7,21 +7,21 @@ import { useSpeech } from '../hooks/useSpeech'
 import { sfx } from '../services/sfx'
 import { useProgress } from '../state/ProgressProvider'
 import { Feedback, GameIntro, GameResults, GameTopBar, useGameLook } from './kit'
-import { memoryDeck, nameIn, poolFor } from './wordGames'
+import { memoryDeck, memoryPairs, nameIn, poolFor } from './wordGames'
 
 const RULES: [string, string][] = [['🃏', 'Flip two cards.'], ['🖼️', 'Match each picture with its word.'], ['⭐', 'Fewer flips, more stars.']]
 
 const ES_RULES: [string, string][] = [['🃏', 'Flip two cards.'], ['🇪🇸', 'Match each picture with its Spanish name.'], ['⭐', 'Fewer flips, more stars.']]
 
 /** Memory Match: picture cards pair with word cards (Spanish names in Parejas, es-memory). */
-export function MemoryGame({ set, game = 'memory' }: { set: string; game?: 'memory' | 'es-memory' }) {
+export function MemoryGame({ set, game = 'memory' }: { set: string; game?: 'memory' | 'es-memory' | 'memory-big' }) {
   const { answer, profile } = useProgress()
   const { speak } = useSpeech()
   const { color, bg } = useGameLook(game, set)
   const spanish = game === 'es-memory'
   const label = (w: Parameters<typeof nameIn>[1]) => nameIn(game, w)
   const newDeck = () => memoryDeck(poolFor(game, set), pairs, Math.random, label)
-  const pairs = profile.ageGroup === '3-5' ? 4 : 6
+  const pairs = memoryPairs(game, profile.ageGroup)
   const [phase, setPhase] = useState<'intro' | 'play' | 'results'>('intro')
   const [deck, setDeck] = useState(newDeck)
   const [open, setOpen] = useState<string[]>([])

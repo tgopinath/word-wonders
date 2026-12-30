@@ -67,8 +67,9 @@ const SETTING: Record<string, { place: string; sceneEmoji: string; verb: 'sees' 
 }
 
 /** Words that read naturally with "some" or "the" instead of "a / an". */
-const SOME = new Set(['grapes', 'peas', 'teeth', 'hair', 'pants', 'shoes', 'socks', 'gloves', 'pyjamas', 'scissors', 'glasses', 'bread', 'milk', 'water', 'rice', 'juice', 'ice cream', 'soup', 'honey', 'grass', 'garlic', 'broccoli', 'corn'])
-const THE = new Set(['sun', 'moon', 'sky', 'sea'])
+const SOME = new Set(['grapes', 'peas', 'teeth', 'hair', 'pants', 'shoes', 'socks', 'gloves', 'pyjamas', 'scissors', 'glasses', 'bread', 'milk', 'water', 'rice', 'juice', 'ice cream', 'soup', 'honey', 'grass', 'garlic', 'broccoli', 'corn',
+  'mint', 'fingers', 'sunglasses', 'goggles', 'curry', 'spaghetti', 'fries', 'chocolate', 'sweets', 'popcorn', 'cheese', 'butter', 'noodles', 'tea', 'wheat', 'headphones', 'bubbles', 'paper', 'darts'])
+const THE = new Set(['sun', 'moon', 'sky', 'sea', 'metro', 'earth'])
 
 export function withArticle(word: string): string {
   const w = word.toLowerCase()

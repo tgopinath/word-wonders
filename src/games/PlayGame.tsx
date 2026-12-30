@@ -1,10 +1,11 @@
 import { useParams } from 'react-router-dom'
 import { BackLink, Card } from '../components/ui'
-import { isSpanishGame, setsFor, WORD_GAMES } from './wordGames'
+import { setsFor, WORD_GAMES } from './wordGames'
 import { ChoiceGame } from './ChoiceGame'
+import { LetterGame } from './LetterGame'
 import { MemoryGame } from './MemoryGame'
 import { SortGame } from './SortGame'
-import { SpellGame } from './SpellGame'
+import { MissingLetterGame, SpellGame } from './SpellGame'
 import { CountGame } from './CountGame'
 
 
@@ -18,9 +19,10 @@ export function PlayGame() {
   }
   const key = `${g}/${set}`
   if (g === 'spell') return <SpellGame key={key} set={set} />
-  if (g === 'memory' || g === 'es-memory') return <MemoryGame key={key} game={g} set={set} />
+  if (g === 'spell-missing') return <MissingLetterGame key={key} set={set} />
+  if (g === 'first-letter') return <LetterGame key={key} set={set} />
+  if (g === 'memory' || g === 'es-memory' || g === 'memory-big') return <MemoryGame key={key} game={g} set={set} />
   if (g === 'sort') return <SortGame key={key} set={set} />
-  if (g === 'count') return <CountGame key={key} set={set} />
-  if (isSpanishGame(g)) return <ChoiceGame key={key} variant={g === 'es-listen' ? 'listen' : 'picture'} spanish set={set} />
-  return <ChoiceGame key={key} variant={g} set={set} />
+  if (g === 'count' || g === 'count-only' || g === 'count-add' || g === 'count-take' || g === 'count-more') return <CountGame key={key} game={g} set={set} />
+  return <ChoiceGame key={key} game={g} set={set} />
 }
