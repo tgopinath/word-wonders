@@ -40,7 +40,7 @@ export function Home() {
       {/* Header */}
       <header className="flex flex-wrap items-center gap-4">
         <Link to="/parent" className="press grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#FFC83D] via-[#FF8FC7] to-[#8C5CE6] p-[3px] shadow-[0_8px_18px_-6px_rgba(140,92,230,0.55)]" aria-label="Profile"><span className="grid h-full w-full place-items-center rounded-full bg-white text-4xl leading-none"><span className="emoji-3d">{profile.avatar}</span></span></Link>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[60%] flex-1 sm:min-w-0">
           <h1 className="font-display text-2xl font-bold text-[#2B1F4A] sm:text-4xl">Hello, {profile.name}!</h1>
           <p className="text-[#6B5F86]">What shall we learn today?</p>
         </div>

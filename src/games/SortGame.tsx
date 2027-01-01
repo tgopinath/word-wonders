@@ -75,7 +75,7 @@ export function SortGame({ set }: { set: string }) {
           className="touch-none cursor-grab">
           <Card className="grid w-44 place-items-center p-3">
             <AnimatedObject item={item} size={110} idle={!solved} onTap={() => void speak(item.word)} label={`${item.word}. Tap to hear it, drag it to a basket`} />
-            <p className="font-display text-2xl font-bold text-[#2B1F4A]">{item.word}</p>
+            <p className="font-display text-2xl font-bold text-[#2B1F4A]" translate="no">{item.word}</p>
           </Card>
         </motion.div>
       </div>

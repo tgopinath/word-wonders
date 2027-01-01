@@ -45,7 +45,7 @@ export function WordThumb({ item, color, to }: { item: VocabItem; color: string;
       <span className="emoji-3d relative grid h-20 place-items-center text-6xl transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 sm:h-24 sm:text-7xl" aria-hidden>
         {item.glyph ? <span className="font-display font-bold" style={{ color }}>{item.glyph}</span> : item.emoji}
       </span>
-      <span className="relative mt-1 text-center font-display text-lg font-bold leading-tight" style={{ color }}>{item.word}</span>
+      <span className="relative mt-1 text-center font-display text-lg font-bold leading-tight" translate="no" style={{ color }}>{item.word}</span>
     </Link>
   )
 }

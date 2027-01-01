@@ -90,7 +90,7 @@ export function MemoryGame({ set, game = 'memory' }: { set: string; game?: 'memo
                 <span className={`absolute inset-0 grid place-items-center rounded-[22px] border-4 p-1 ${isMatched ? 'border-[#4CC26B] bg-[#F0FCF2]' : 'border-white bg-white'}`} style={{ boxShadow: `0 5px 0 ${color}33` }}>
                   {c.face === 'picture'
                     ? <AnimatedObject item={w} size={64} idle={false} />
-                    : <span lang={spanish ? 'es' : undefined} className="break-words px-1 text-center font-display text-lg font-bold leading-tight text-[#2B1F4A] sm:text-2xl">{label(w)}</span>}
+                    : <span translate="no" lang={spanish ? 'es' : undefined} className="break-words px-1 text-center font-display text-lg font-bold leading-tight text-[#2B1F4A] sm:text-2xl">{label(w)}</span>}
                 </span>
               ) : (
                 <span className="absolute inset-0 grid place-items-center rounded-[22px] text-4xl" style={{ background: `linear-gradient(160deg, ${color}, ${color}cc)`, boxShadow: `0 5px 0 ${color}88`, transform: 'rotateY(180deg)' }} aria-hidden>

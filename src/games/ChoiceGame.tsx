@@ -144,7 +144,7 @@ export function ChoiceGame({ game, set }: { game: ChoiceGameId; set: string }) {
         {variant === 'read' && (
           <>
             <h1 className="font-display text-3xl font-bold text-[#2B1F4A] sm:text-4xl">{spanish ? '¡Lee! Which one is it?' : 'Read it! Which one is it?'}</h1>
-            <p lang={spanish ? 'es' : undefined} className="max-w-full break-words rounded-full bg-white px-6 py-2 font-display text-3xl font-bold shadow-[0_4px_0_#F1E7DA] sm:text-4xl" style={{ color }}>{name(target)}</p>
+            <p translate="no" lang={spanish ? 'es' : undefined} className="max-w-full break-words rounded-full bg-white px-6 py-2 font-display text-3xl font-bold shadow-[0_4px_0_#F1E7DA] sm:text-4xl" style={{ color }}>{name(target)}</p>
             {solved && (!spanish || esVoice) && <SpeakButton color={color} label="Hear the word" onClick={() => void sayName(target)}>Hear it</SpeakButton>}
           </>
         )}
@@ -173,7 +173,7 @@ export function ChoiceGame({ game, set }: { game: ChoiceGameId; set: string }) {
                 style={{ boxShadow: `0 6px 0 ${color}22` }}>
                 <button type="button" onClick={() => pick(w)} disabled={isWrong} lang={spanish ? 'es' : undefined}
                   className="press min-h-16 min-w-0 flex-1 break-words rounded-[18px] px-4 text-left font-display text-2xl font-bold text-[#2B1F4A] focus-visible:outline-4 focus-visible:outline-sky-400">
-                  {name(w)}
+                  <span translate="no">{name(w)}</span>
                 </button>
                 {(!spanish || esVoice) && <button type="button" onClick={() => void sayName(w)} aria-label={`Hear ${name(w)}`}
                   className="press grid h-14 w-14 shrink-0 place-items-center rounded-full text-2xl focus-visible:outline-4 focus-visible:outline-sky-400" style={{ background: `${color}1f` }}>🔊</button>}
@@ -194,7 +194,7 @@ export function ChoiceGame({ game, set }: { game: ChoiceGameId; set: string }) {
                 style={{ boxShadow: isRight ? '0 8px 0 #A7E3B4' : isWrong ? '0 8px 0 #FADAD9' : `0 8px 0 ${color}22, 0 16px 26px -14px ${color}80` }}>
                 <AnimatedObject item={w} size={110} playKey={isRight ? 1 : 0} idle={!solved} onTap={() => pick(w)}
                   label={isOdd ? w.word : `Option${isWrong ? ' (not this one)' : ''}`} />
-                {showLabel && <p className="pb-2 font-display text-lg font-bold" style={{ color: isRight ? '#2B8A3E' : isWrong ? '#9A8FB3' : '#2B1F4A' }}>{spanish ? `${name(w)} · ${w.word}` : w.word}</p>}
+                {showLabel && <p translate="no" className="pb-2 font-display text-lg font-bold" style={{ color: isRight ? '#2B8A3E' : isWrong ? '#9A8FB3' : '#2B1F4A' }}>{spanish ? `${name(w)} · ${w.word}` : w.word}</p>}
               </motion.div>
             )
           })}

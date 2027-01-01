@@ -202,7 +202,7 @@ function Game({ title, pool, distractors, backTo, backLabel, color, bg, lessonKe
 
       <div className="flex flex-wrap items-center justify-center gap-3 text-center">
         <h1 className="font-display text-3xl font-bold text-[#2B1F4A] sm:text-4xl">
-          Where is the <span style={{ color }}>{target.word}</span>?
+          Where is the <span translate="no" style={{ color }}>{target.word}</span>?
         </h1>
         <button type="button" onClick={() => void speak(question)} aria-label="Hear the question again"
           className="gloss press inline-flex min-h-12 items-center gap-2 rounded-full px-4 text-white focus-visible:outline-4 focus-visible:outline-sky-400" style={{ background: color, boxShadow: `0 4px 0 ${color}aa, 0 10px 18px -8px ${color}` }}>
@@ -230,7 +230,7 @@ function Game({ title, pool, distractors, backTo, backLabel, color, bg, lessonKe
               <AnimatePresence>
                 {(isWrong || isRight) && (
                   <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="pb-2 font-display text-lg font-bold" style={{ color: isRight ? '#2B8A3E' : '#9A8FB3' }}>
-                    {w.word}
+                    <span translate="no">{w.word}</span>
                   </motion.p>
                 )}
               </AnimatePresence>
@@ -246,7 +246,7 @@ function Game({ title, pool, distractors, backTo, backLabel, color, bg, lessonKe
               className="flex flex-wrap items-center gap-4 rounded-[28px] bg-gradient-to-b from-[#EEFBF1] to-[#DDF5E2] p-5 ring-1 ring-[#BDEBC8] shadow-[0_6px_0_#BDEBC8,0_16px_30px_-14px_rgba(46,142,72,0.45)]">
               <motion.span className="emoji-3d text-5xl" initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 10 }} aria-hidden>🎉</motion.span>
               <div className="flex-1">
-                <p className="font-display text-2xl font-bold text-[#2B8A3E]">Excellent! You found the {target.word}!</p>
+                <p className="font-display text-2xl font-bold text-[#2B8A3E]">Excellent! You found the <span translate="no">{target.word}</span>!</p>
                 <p className="font-display font-semibold text-[#8A5A00]">+{scores[scores.length - 1]} ⭐</p>
               </div>
               <Button tone="leaf" onClick={nextRound} autoFocus>{i + 1 >= rounds.length ? 'See results' : 'Next'} →</Button>
